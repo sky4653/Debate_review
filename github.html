@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Debate Play-by-Play</title>
+<meta name="description" content="Six Oneness and Trinitarian debates logged moment by moment, with the scriptures used and why. The video stays on top; tap a timecode to jump the player.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Debate play-by-play, GitHub Pages edition.
+   The YouTube player stays pinned at the top; the log scrolls underneath.
+   Timecodes jump the player in place. "Point vs counterpoint" groups each
+   argument with the replies to it, Oneness on the left, Trinitarian on the right. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121416);--panel:light-dark(#f4f5f6,#1b1e21);--ink:light-dark(#17181a,#eceef0);--mut:light-dark(#5d636b,#a2a9b1);--line:light-dark(#dfe2e6,#2c3136);
+--o:light-dark(#17708f,#5cb4d4);--os:light-dark(#eef6f9,#152a32);--t:light-dark(#b02a3f,#ec7b8d);--ts:light-dark(#fbf0f2,#311a1f);--m:light-dark(#6a7078,#9aa1a9);--ms:light-dark(#eceef0,#25292d);--hl:light-dark(#fff0a8,#5a4d14);--stage:#0d0f11;--vh:min(56.25vw,42vh);--bar:0px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+/* stage */
+.stage{position:sticky;top:0;z-index:10;background:var(--stage);color:#f2f3f5}
+.screen{width:calc(var(--vh)*16/9);max-width:100%;height:var(--vh);margin:0 auto;position:relative;background:#000}
+.screen>div,.screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.nowbar{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px max(4vw,16px);font-size:14px;max-width:1180px;margin:0 auto}
+.nowbar .lbl{opacity:.7;white-space:nowrap}
+.nowbar .txt{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nowbar a{color:#9fd6ea;white-space:nowrap}
+.err{background:#5a1f28;padding:8px max(4vw,16px);font-size:14px}
+.err a{color:#fff}
+header.top{padding:22px 0 4px}
+h1{font:600 clamp(30px,4.6vw,44px)/1.05 Newsreader,Georgia,serif;margin:0 0 6px;text-wrap:balance}
+.lede{color:var(--mut);margin:0 0 16px;max-width:66ch}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px}
+.tab{flex:none;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:10px 16px;font:500 15px Inter,sans-serif;cursor:pointer;min-height:44px}
+.tab[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--o);outline-offset:2px}
+.hd{border-top:1px solid var(--line);padding:18px 0 4px}
+.hd h2{font:600 clamp(24px,3.4vw,32px)/1.1 Newsreader,Georgia,serif;margin:0 0 4px;text-wrap:balance}
+.topic{color:var(--mut);margin:0 0 10px}
+.sides{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:15px;margin-bottom:6px}
+.sw{display:inline-flex;align-items:center;gap:8px}.sw i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.vids{display:flex;flex-wrap:wrap;gap:8px;font-size:14px;color:var(--mut);margin:4px 0 10px}
+.vbtn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:6px 10px;font:500 14px Inter,sans-serif;cursor:pointer;min-height:36px}
+/* strip */
+.strip{position:relative;height:150px;margin:4px 0 4px;user-select:none}
+.band{position:absolute;top:52px;height:46px;border-left:1px solid var(--bg);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.band span{font-size:12px;color:var(--mut);white-space:nowrap;padding:0 4px}
+.b-intro,.b-reb,.b-qa{background:var(--ms)}.b-open,.b-cx,.b-close{background:var(--panel)}
+.axis{position:absolute;left:0;right:0;top:75px;height:1px;background:var(--line)}
+.pin{position:absolute;width:12px;height:12px;margin-left:-6px;border-radius:50%;border:2px solid var(--bg);cursor:pointer;padding:0}
+.pin.O{background:var(--o);top:30px}.pin.T{background:var(--t);top:108px}.pin.M{background:var(--m);top:69px}
+.pin.on{transform:scale(1.5);z-index:2}
+.head{position:absolute;top:44px;width:2px;height:62px;background:var(--ink);margin-left:-1px;display:none;pointer-events:none}
+.tick{position:absolute;top:132px;font-size:12px;color:var(--mut);transform:translateX(-50%);white-space:nowrap}
+.tip{position:absolute;top:0;padding:4px 8px;background:var(--ink);color:var(--bg);font-size:13px;border-radius:6px;pointer-events:none;white-space:nowrap;max-width:300px;overflow:hidden;text-overflow:ellipsis;transform:translateX(-50%);display:none;z-index:3}
+.strip-k{font-size:13px;color:var(--mut);margin-bottom:10px}
+/* bar */
+.bar{z-index:8;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0}
+@media(min-width:601px){.bar{position:sticky;top:var(--bar)}}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{border:0;background:var(--bg);color:var(--ink);padding:8px 14px;font:500 14px Inter,sans-serif;cursor:pointer;min-height:40px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.search{flex:1 1 220px;display:flex}
+input[type=search]{flex:1;font:16px Inter,sans-serif;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:42px}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 13px;font:500 14px Inter,sans-serif;cursor:pointer;min-height:40px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip.O[aria-pressed=true]{background:var(--o);border-color:var(--o);color:#fff}.chip.T[aria-pressed=true]{background:var(--t);border-color:var(--t);color:#fff}
+.count{font-size:14px;color:var(--mut);margin-left:auto}
+/* timeline items */
+.log{list-style:none;margin:0;padding:8px 0 40px}
+.grp{font:600 22px/1.2 Newsreader,Georgia,serif;margin:28px 0 6px}
+.it{display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:4px 18px;padding:18px 0;border-bottom:1px solid var(--line);scroll-margin-top:calc(var(--bar) + 70px)}
+.it.flash{background:linear-gradient(90deg,var(--hl),transparent 70%)}
+.it.now{box-shadow:inset 4px 0 0 var(--ink)}
+.tc{font:600 22px/1.1 Newsreader,Georgia,serif;font-variant-numeric:tabular-nums;white-space:nowrap;background:none;border:0;color:var(--ink);cursor:pointer;padding:0;text-align:left;display:inline-flex;flex-direction:column;gap:4px;align-self:start}
+.tc::before{content:"▶ ";font-size:.6em;vertical-align:middle;color:var(--mut)}
+.tc small{font:500 12px Inter,sans-serif;color:var(--mut)}
+.tc:hover{text-decoration:underline}
+.who{font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px;margin-bottom:2px}
+.who.O{color:var(--o)}.who.T{color:var(--t)}.who.M{color:var(--m)}
+.who em{font-style:normal;color:var(--mut);font-weight:500}
+.it h3,.cd h4{font:600 19px/1.3 Newsreader,Georgia,serif;margin:0 0 4px}
+.it p,.cd p{margin:0 0 8px;max-width:72ch}
+.refs{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.ref{font:500 14px Inter,sans-serif;padding:5px 10px;border-radius:8px;background:var(--panel);text-decoration:none;border:1px solid var(--line)}
+.ref:hover{border-color:var(--ink)}
+.why{border-left:3px solid var(--line);padding:2px 0 2px 12px;margin:0 0 6px;max-width:72ch}
+.why b{font-weight:600}
+.O .why{border-color:var(--o)}.T .why{border-color:var(--t)}
+.note{font-size:14px;background:var(--hl);padding:4px 10px;border-radius:6px;display:inline-block}
+mark{background:var(--hl);color:inherit;border-radius:3px}
+.empty{padding:30px 0;color:var(--mut)}
+/* point vs counterpoint */
+.thr{padding:22px 0 18px;border-bottom:1px solid var(--line)}
+.thr>h3{font:600 23px/1.2 Newsreader,Georgia,serif;margin:0 0 4px;text-wrap:balance}
+.thr .sub{font-size:14px;color:var(--mut);margin:0 0 12px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.colh{font:600 13px Inter,sans-serif;margin:0 0 6px}.colh.O{color:var(--o)}.colh.T{color:var(--t)}
+.cd{border-radius:12px;padding:12px 14px;margin-bottom:10px;scroll-margin-top:calc(var(--bar) + 70px)}
+.cd.O{background:var(--os);border-left:4px solid var(--o)}.cd.T{background:var(--ts);border-left:4px solid var(--t)}.cd.M{background:var(--ms);border-left:4px solid var(--m)}
+.cd .tc{font-size:18px;display:flex;flex-direction:row;align-items:baseline;gap:8px;margin-bottom:6px}
+.cd .who{display:flex}
+.cd.flash{outline:3px solid var(--hl)}.cd.now{outline:2px solid var(--ink)}
+.floor{margin-top:4px}
+.nonecol{font-size:14px;color:var(--mut);font-style:italic}
+.foot{color:var(--mut);font-size:14px;border-top:1px solid var(--line);padding:18px 0 40px}
+@media(max-width:700px){.cols{grid-template-columns:1fr}.colh{display:none}}
+@media(max-width:600px){:root{--vh:56.25vw}.it{grid-template-columns:1fr}.tc{flex-direction:row;align-items:baseline;gap:10px}.band span{display:none}.count{width:100%;margin:0}.strip{height:140px}}
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+ <div class="screen"><div id="player"></div></div>
+ <div class="nowbar"><span class="lbl">Now</span><span class="txt" id="nowtxt">Tap any ▶ timecode below to jump the video there.</span><a id="ytlink" href="#" target="_blank" rel="noopener">YouTube ↗</a></div>
+ <div class="err" id="err" hidden></div>
+</div>
+<div class="wrap">
+<header class="top">
+<h1>Debate play-by-play</h1>
+<p class="lede">Six debates logged moment by moment: what was argued, which scriptures were used, and why. Tap a ▶ timecode to jump the video; switch to <b>Point vs counterpoint</b> to see each argument beside the replies to it.</p>
+<nav class="tabs" id="tabs" aria-label="Debates"></nav>
+</header>
+<section class="hd" id="hd"></section>
+</div>
+<div class="bar" id="bar"><div class="wrap">
+<div class="seg" role="group" aria-label="View"><button data-view="time" aria-pressed="true">Timeline</button><button data-view="pair" aria-pressed="false">Point vs counterpoint</button></div>
+<div class="search"><input type="search" id="q" placeholder="Search a verse or word, e.g. John 17:5" aria-label="Search"></div>
+<button class="chip" id="all" aria-pressed="false">All debates</button>
+<button class="chip" data-s="" aria-pressed="true">Both</button>
+<button class="chip O" data-s="O" aria-pressed="false">Oneness</button>
+<button class="chip T" data-s="T" aria-pressed="false">Trinitarian</button>
+<span class="count" id="count"></span>
+</div></div>
+<div class="wrap">
+<div id="out"></div>
+<p class="foot">Timecodes come from YouTube's automatic captions and are approximate, so each jump starts a few seconds early. Summaries are study notes, not transcripts; check the video before quoting anyone. If a channel has switched off embedding, use the YouTube link above the list.</p>
+</div>
+<script>
+/* Set to false to hide the field-guide notes (yellow) on a public copy. */
+const SHOW_NOTES = true;
+const DEBATES = [
+{
+id:"bernard-cook", short:"Bernard v Cook",
+title:"David K. Bernard vs. Gene Cook",
+topic:"Are the Father and Son co-eternal, co-existent persons?",
+O:"David K. Bernard", T:"Gene Cook",
+videos:{a:{id:"lyGbol-YUH0",len:8805,label:"Full debate"}},
+phases:[[0,"intro","Intro"],[197,"open","Bernard opens"],[1121,"open","Cook opens"],[2015,"reb","Rebuttals"],[2651,"cx","Cross-examination"],[3912,"close","Closings"],[4304,"qa","Audience Q&A"]],
+m:[
+{t:197,s:"O",p:"open",h:"The Shema is the foundation",d:"Bernard opens with the creed of Israel and Jesus' own endorsement of it: one indivisible God, no plurality of minds, wills or bodies. \"There is no one in the Godhead; the Godhead is the quality of being God.\"",r:["Deuteronomy 6:4-9","Mark 12:28-31"],w:"He starts in the Old Testament on purpose. If Jesus himself called the Shema the first commandment, the New Testament cannot be read as adding persons to it."},
+{t:540,s:"O",p:"open",h:"Isaiah's language of absolute aloneness",d:"A chain of Isaiah texts: no God formed before or after, none beside me, I stretched out the heavens alone and by myself, to whom will you liken me.",r:["Isaiah 43:10-11","Isaiah 44:6-8","Isaiah 44:24","Isaiah 45:5","Isaiah 46:5-9"],w:"These texts use the strongest words Hebrew has for numerical singleness (alone, by myself, none beside). He uses them to exclude a second divine person, not just other gods."},
+{t:686,s:"O",p:"open",h:"\"Every knee shall bow\" is fulfilled in Jesus",d:"Yahweh swears every knee will bow to him. Paul says every knee bows at the name of Jesus, to the glory of the Father.",r:["Isaiah 45:21-23","Philippians 2:9-11"],w:"If the oath Yahweh swore by himself is fulfilled in Jesus, then Jesus is Yahweh himself revealed, not a second figure receiving Yahweh's honour."},
+{t:831,s:"O",p:"open",h:"Father, son, husband: one person",d:"Father is a term of relationship: to Israel, to creation, and to the baby Jesus by the miraculous conception. \"Before my children were born I was not a father.\"",r:["Deuteronomy 32:6","Malachi 2:10","Luke 1:35"],w:"Luke 1:35 gives the Bible's own reason Jesus is called Son: the Spirit caused the conception, \"therefore\" he is the Son of God. That ties sonship to the incarnation, not to eternity."},
+{t:976,s:"O",p:"open",h:"The Spirit is God in action; the Son is God in flesh",d:"The Spirit is God's own nature in action from Genesis 1:2 onward. Scripture says \"Son of God\" and \"begotten Son\", never \"God the Son\" or \"eternal Son\".",r:["Genesis 1:1-2","John 4:24","Ephesians 4:4","Galatians 4:4"],w:"Galatians 4:4 (\"made of a woman, made under the law\") is used to show the Son is defined by the incarnation."},
+{t:1074,s:"O",p:"open",h:"All the fullness of the Godhead in Jesus",d:"Bernard closes with the deity texts: fullness bodily, God manifest in the flesh, our great God and Saviour, my Lord and my God.",r:["Colossians 2:9","1 Timothy 3:16","Titus 2:13","John 20:28","John 1:1","John 1:14"],w:"These are shared ground on Jesus' deity. He uses them to argue that the whole God, not a part or a person of God, is in Christ."},
+{t:1121,s:"T",p:"open",h:"\"90% agreement\" and \"two different gods\"",d:"Cook agrees on one God and the deity of Father, Son and Spirit, then frames the debate as whether the three co-exist eternally. He says the two sides worship different gods, comparing Oneness to Mormonism.",r:["Deuteronomy 6:4","Isaiah 44:6"],w:"He grants Bernard's opening texts so the debate narrows to co-existence. Bernard later rejects the \"two gods\" charge with the President analogy."},
+{t:1367,s:"T",p:"open",h:"\"Let us make man\": the schizophrenic line",d:"\"What is the minimum number it takes to constitute us? It must be at least two.\" Someone talking to himself this way would be called schizophrenic.",r:["Genesis 1:26-27"],w:"The plural pronoun is offered as the first page of the Trinity. This is the quote the field guide cites in Objection 1.",n:"Field guide quote confirmed here."},
+{t:1517,s:"T",p:"open",h:"The Son was present at creation",d:"God made the worlds by his Son; all things were made by the Word; by him all things were created and he is before all things.",r:["Hebrews 1:2","John 1:3","Colossians 1:15-19"],w:"If the Son is the agent of creation, he existed before Bethlehem. This is the strongest pre-existence argument Cook makes."},
+{t:1665,s:"T",p:"open",h:"Sending implies prior existence",d:"\"You cannot send your son into the Navy if your son does not exist prior to the day he is recruited.\"",r:["John 3:17"],w:"The sending language is read as movement of an existing person from the Father to the world."},
+{t:1713,s:"T",p:"open",h:"\"Thy throne, O God\": God speaking to God",d:"The Father addresses the Son as God whose throne is forever.",r:["Hebrews 1:6-8"],w:"Direct address from one divine speaker to another is taken as proof of two persons in conversation."},
+{t:1811,s:"T",p:"open",h:"The I AM and the bush",d:"Cook says Bernard's book teaches the Father is Jesus but not that Jesus is the Father, so Bernard could not say Jesus spoke from the bush.",r:["Exodus 3:14","John 8:24"],w:"He uses \"unless you believe that I am\" to make Jesus' identity with the God of the bush a salvation issue. Bernard replies he does believe Jesus is the I AM."},
+{t:1860,s:"T",p:"open",h:"Goings forth from everlasting",d:"\"From you one will go forth for me … whose goings forth are from of old, from everlasting.\"",r:["Micah 5:2"],w:"\"For me\" is read as the Father speaking of another, and \"from everlasting\" as the Son's eternity."},
+{t:2015,s:"O",p:"reb",h:"Same God, different understanding",d:"Bernard says they worship the same God, like two people meeting the same President. Cook never defined \"person\", and classic Trinitarians say \"distinct\", not \"separate\".",r:[],w:"No text here: he presses for a definition of person before any verse can count as evidence."},
+{t:2064,s:"O",p:"reb",h:"Genesis 1:26 answered by 1:27",d:"If the Trinity spoke, it spoke to a fourth party. Verse 27 says \"in his own image\". Kings in Ezra and Nehemiah say \"we\"; people say \"let us\" to themselves.",r:["Genesis 1:26-27","Isaiah 44:24","Ephesians 1:11"],w:"He reads the plural through the singular of the next verse and Isaiah's \"alone\", and uses Ephesians 1:11 (\"the counsel of his own will\") to show God counsels with himself."},
+{t:2160,s:"O",p:"reb",h:"The Lamb slain from the foundation",d:"God created with the Son in view. \"Worlds\" is aiōnas, ages. John 1:3 says the Word created, not the Son. Jesus is Creator as God, as \"President Clinton was born in Arkansas.\"",r:["Hebrews 1:2","Revelation 13:8","1 Peter 1:20","John 1:3","Colossians 1:16"],w:"Revelation 13:8 and 1 Peter 1:20 let him read pre-existence as the plan of redemption foreknown, not a pre-existent second person."},
+{t:2256,s:"O",p:"reb",h:"Hebrews 1:8 is a prophecy",d:"It quotes a psalm: God declaring in Scripture that the coming Messiah will be God, not one God talking to another.",r:["Hebrews 1:8","Psalm 45:6"],w:"He points to the source text to reframe the \"conversation\" as prophetic speech.",n:"Cook presses this twice; the answer is brief. A weak point to strengthen."},
+{t:2303,s:"T",p:"reb",h:"\"The head of Christ is God\"",d:"Christ is subordinate to the Father, as the wife to the husband. If Christ is not subordinate, the analogy for submission collapses.",r:["1 Corinthians 11:3"],w:"Used to show a real Father–Son relationship of order. It later costs Cook: an audience member says it contradicts Nicene co-equality."},
+{t:2497,s:"T",p:"reb",h:"One name, three persons",d:"\"In the name, singular, of the Father, Son and Holy Ghost.\" One what, three whos.",r:["Matthew 28:19"],w:"Cook uses the singular to show unity of nature with three distinct persons. Bernard later asks him what that one name is."},
+{t:3135,s:"T",p:"cx",h:"Cook: the Father is king of the Trinity",d:"Asked whether the Father is head and king who gives commands the Son carries out, Cook answers \"Yes, I would.\"",r:["1 Corinthians 11:3","Revelation 1:8"],w:"Bernard sets this against Revelation 1:8: a subordinate who takes orders cannot be \"the Almighty\".",n:"A major concession for the Oneness side."},
+{t:3184,s:"T",p:"cx",h:"\"Three manifestations of one God\": yes",d:"Bernard asks if Cook is comfortable calling Father, Son and Spirit three manifestations of one God. Cook: \"Yes, I would.\"",r:[],w:"This is Oneness vocabulary; Cook's acceptance blurs his own distinction."},
+{t:3232,s:"T",p:"cx",h:"What is the one name?",d:"Cook says the one name of Matthew 28:19 is \"God\". Asked the only saving name of Acts 4:12, he answers \"Jesus Christ.\"",r:["Matthew 28:19","Acts 4:12"],w:"Bernard links the two texts: if salvation is in one name and baptism is into one name, the name is Jesus.",n:"Field guide quote confirmed here."},
+{t:3280,s:"T",p:"cx",h:"\"Minimum number of persons for love\"",d:"Cook asks how many persons a biblical loving relationship needs, then points to the Father loving the Son before the foundation of the world.",r:["John 17:24"],w:"Eternal love between Father and Son is used to require two eternal persons. Bernard answers that God foresaw and loved the incarnate Son.",n:"Field guide quote confirmed here."},
+{t:3329,s:"O",p:"cx",h:"The scroll and the throne",d:"Who takes the scroll from the one on the throne? Bernard: it is a vision; one God on one throne; the Lamb is the human sacrifice; in the end one throne, one face, one name.",r:["Revelation 4:2","Revelation 4:8","Revelation 5:7","Revelation 22:3-4"],w:"He reads Revelation 5 as symbolic and uses 22:3-4 (singular throne, face and name) as the final picture."},
+{t:3474,s:"O",p:"cx",h:"Does the Son's reign end?",d:"Bernard says Jesus' reign \"will never end\". Cook later reads p. 121 of The Oneness of God, which says the role of the Son will cease.",r:["1 Corinthians 15:24-28","Hebrews 7:17"],w:"Cook sets Bernard's book against Christ as priest forever.",n:"Be ready to explain how Bernard's book and this answer fit."},
+{t:3572,s:"T",p:"cx",h:"When did he empty himself?",d:"Cook asks when the emptying of Philippians 2:7 happened. Bernard: the whole humble life culminating in death, not a loss of deity.",r:["Philippians 2:5-8","Isaiah 53:12"],w:"Cook wants the emptying before the incarnation (a pre-existent actor). Bernard reads it as the human life."},
+{t:3671,s:"T",p:"cx",h:"\"I go to the Father\"",d:"How can the Father be somewhere the Son is not? Bernard: as a real man Jesus ascends to the place of God's manifested glory.",r:["John 14:28"],w:"Cook uses location language to show two persons; Bernard assigns it to the humanity."},
+{t:3760,s:"T",p:"cx",h:"Omnipresence and Satan",d:"If God is everywhere, is the Father in Satan? Bernard: presence is not indwelling.",r:["Psalm 139:7-8"],w:"Cook tries to show Bernard's use of omnipresence (to explain the voice at the baptism) proves too much."},
+{t:3912,s:"O",p:"close",h:"What difference it makes",d:"Baptism in the only saving name; the Creator \"did not send someone else but gave of himself\"; he returns as the Spirit; prayer is not divided among persons.",r:["Acts 2:38","Matthew 18:20","Colossians 2:9-10"],w:"He ties the doctrine of God to the New Birth and to Christ's presence: \"you are complete in him\"."},
+{t:4104,s:"T",p:"close",h:"Priest forever; another Comforter",d:"Cook quotes the book on the Son's role ceasing, cites Christ as high priest forever and \"another Comforter\", and says a wrong view of God leads to changing the formula and requiring tongues.",r:["Hebrews 7:17","John 14:16","1 Corinthians 12:30"],w:"\"Another\" Comforter is read as another person; 1 Corinthians 12:30 is aimed at tongues as evidence."},
+{t:4449,s:"M",p:"qa",h:"\"The glory I had with you\"",d:"Bernard: Jesus prays as a man for the glory planned before the world (the hour of the cross). Cook: \"very plain language\" of shared glory before creation.",r:["John 17:5","John 17:3","1 Peter 1:20"],w:"Both treat John 17:5 as decisive. Bernard uses 17:3 (the Father as \"the only true God\") as the frame.",n:"A pressure point in several debates."},
+{t:4737,s:"M",p:"qa",h:"\"The Son of Man which is in heaven\"",d:"Bernard: even on earth, Jesus as God filled heaven. Cook: then in what sense did the Son of Man come down?",r:["John 3:13"],w:"Bernard uses it for omnipresence; Cook turns \"came down\" into pre-existence."},
+{t:4786,s:"M",p:"qa",h:"One baptism",d:"Cook says Ephesians 4:5's one baptism is Spirit baptism, and Baptist baptisms mention Jesus' name. Bernard: the plain words of Acts 2:38 and every recorded Acts baptism use Jesus' name.",r:["Acts 2:38","Acts 2:47","Ephesians 4:5"],w:"The audience member uses Ephesians 4:5 to demand one right way to baptize."},
+{t:4979,s:"M",p:"qa",h:"Were the apostles disobedient?",d:"Cook: \"not at all\"; in the name of Jesus means identification with him, and Peter would have said the three titles. Bernard: that argues from a non-existent verse; Ananias said \"calling on the name\".",r:["Luke 24:47","Acts 3:6","Acts 22:16"],w:"Acts 22:16 is used to show an oral invocation of the name at baptism."},
+{t:5318,s:"O",p:"qa",h:"The baptism of Jesus",d:"The voice is for the people, the dove for John: signs from one God. If this revealed a Trinity, someone would have remarked on it.",r:["Matthew 3:16-17","John 12:30"],w:"Bernard reads the scene as signs, not as three persons appearing."},
+{t:5513,s:"O",p:"qa",h:"\"I and my Father are one\"",d:"Bernard: \"not two as you suppose.\" The Jews took up stones because he, a man, made himself God.",r:["John 10:30","John 10:33","John 14:9"],w:"He uses the Jews' reaction to show the claim was identity with God, not shared nature."},
+{t:6197,s:"M",p:"qa",h:"\"Everlasting Father\"",d:"Cook: Jesus is father as the second Adam. Bernard: strange for the second person to carry the first person's title; Our Father is also Our Redeemer.",r:["Isaiah 9:6","Isaiah 63:16"],w:"Isaiah 63:16 joins the titles Father and Redeemer in one God."},
+{t:6585,s:"O",p:"qa",h:"Who coined \"Trinity\"?",d:"Bernard: Tertullian used Trinitas and \"three persons\" around AD 200. Cook: \"I did not make my appeal from church history.\"",r:[],w:"History is used to show the vocabulary came a century after the apostles."},
+{t:6924,s:"O",p:"qa",h:"Tertullian admits the majority disagreed",d:"Answering a Tertullian quote, Bernard cites Against Praxeas: most believers thought Tertullian's view compromised the oneness of God. Justin made Jesus a lesser god; Ignatius says \"Jesus Christ our God\".",r:[],w:"Church fathers are used to show a gradual shift, not an apostolic starting point.",n:"Check these quotes against the primary sources before repeating them."},
+{t:7577,s:"M",p:"qa",h:"\"Another Comforter\" and 1 John 5:7",d:"Cook: the Spirit is another Comforter. Bernard: keep reading; \"you know him, he dwells with you … I will come to you\"; orphanos means he comes as their father.",r:["John 14:16-18","1 John 5:7"],w:"Bernard answers the distinct-person reading from the next verses of the same passage."},
+{t:8076,s:"M",p:"qa",h:"Was Matthew 28:19 altered?",d:"An audience member claims the verse was changed (Eusebius). Both debaters accept the verse as authentic; Bernard notes Eusebius quoted \"in my name\" before Nicaea.",r:["Matthew 28:19"],w:"Both reject the textual claim; Bernard uses Eusebius only to show early readers linked the verse to Jesus' name."},
+{t:7921,s:"M",p:"qa",h:"Did Jesus have a human spirit?",d:"Cook first says he doesn't know, then by the end inclines to agree with Bernard that Jesus had a human spirit joined to the divine.",r:["Luke 23:46","John 11:33"],w:"\"Into your hands I commit my spirit\" and \"groaned in spirit\" are used to show a real human spirit that could pray."}
+]},
+{
+id:"nesan-nero", short:"Nesan v Nero",
+title:"Samuel Nesan vs. Brandon J. Nero",
+topic:"Is the doctrine of the Trinity taught in the Bible?",
+O:"Brandon J. Nero", T:"Samuel Nesan",
+videos:{a:{id:"4ve8k7CsG9U",len:8744,label:"Full debate"}},
+phases:[[0,"intro","Intro"],[342,"open","Nesan opens"],[1580,"open","Nero opens"],[2847,"reb","Rebuttals"],[4256,"cx","Cross-examination"],[6716,"qa","Questions"],[8080,"close","Closings"]],
+m:[
+{t:391,s:"T",p:"open",h:"Five propositions and a definition of person",d:"From the Athanasian Creed: one God; Father, Son and Spirit each God; not the same person. A divine person is known by relations: speaking, loving, knowing, sending, begetting, submitting, glorifying.",r:[],w:"He defines person by relational acts so that any text showing those acts between Father and Son counts as evidence."},
+{t:590,s:"T",p:"open",h:"Creation by Word and Spirit",d:"God creates through his Spirit hovering and his Word speaking; so \"Let us\" fits and is not a plural of majesty.",r:["Genesis 1:1-3","Genesis 1:26","Psalm 33:6"],w:"Psalm 33:6 links \"word\" and \"breath\" to creation, giving a three-fold pattern on page one."},
+{t:640,s:"T",p:"open",h:"Yahweh speaks of Yahweh in the third person",d:"\"That they keep the way of the LORD … that the LORD may bring to Abraham what he has spoken.\"",r:["Genesis 18:17-19"],w:"Yahweh referring to Yahweh as someone else is read as personal distinction."},
+{t:690,s:"T",p:"open",h:"Yahweh rains fire from Yahweh",d:"Yahweh said \"I will go down\" to Sodom; then Yahweh rains fire \"from Yahweh out of heaven\".",r:["Genesis 18:21","Genesis 19:24"],w:"One Yahweh on earth and one in heaven is the clearest Old Testament case for two persons in his view."},
+{t:739,s:"T",p:"open",h:"Amos switches to the third person",d:"\"I overthrew some of you as when Elohim overthrew Sodom … says Yahweh.\"",r:["Amos 4:11"],w:"A commentary on Genesis 19:24 that repeats the distinction."},
+{t:787,s:"T",p:"open",h:"Yahweh to my Lord",d:"\"Sit at my right hand\"; the Lord is at your right hand; the Son of Psalm 2.",r:["Psalm 110:1","Psalm 110:4-5","Psalm 2:7"],w:"A right-hand relationship already in the Old Testament."},
+{t:835,s:"T",p:"open",h:"Son of Man and Ancient of Days",d:"One like a son of man comes to the Ancient of Days and receives an everlasting kingdom.",r:["Daniel 7:13-14"],w:"Two divine-looking figures in one vision."},
+{t:885,s:"T",p:"open",h:"\"The LORD of hosts has sent me\"",d:"Yahweh speaks, yet says the LORD of hosts sent him; \"I will dwell in your midst and you will know the LORD of hosts has sent me.\"",r:["Zechariah 2:8-11"],w:"Yahweh sent by Yahweh: the sender and sent are both Yahweh.",n:"The hardest text in this debate for the Oneness side."},
+{t:982,s:"T",p:"open",h:"\"The Lord GOD and his Spirit have sent me\"",d:"The speaker who is \"the first and the last\" says he has been sent by the Lord GOD and his Spirit.",r:["Isaiah 48:12","Isaiah 48:16"],w:"Three in one verse: the sender, the Spirit, and the one sent."},
+{t:1081,s:"T",p:"open",h:"The Bible ends with the Trinity",d:"The river of life (the Spirit, John 7) flows from the throne of God and of the Lamb.",r:["Revelation 22:1-3","John 7:38-39"],w:"Bookends the survey: Genesis 1 and Revelation 22 both show three."},
+{t:1129,s:"T",p:"open",h:"Argument from begetting",d:"Every biblical case of begetting involves two persons; Jesus is the only begotten Son; so he and the Father are distinct.",r:["John 1:18","John 3:16"],w:"Monogenēs is used as a logical premise, not just a title."},
+{t:1177,s:"T",p:"open",h:"Argument from pronouns",d:"First-person plurals and second-person address imply distinct persons unless something defeats that reading.",r:["Genesis 1:26","John 10:30","Hebrews 1:8","Luke 22:42","Mark 1:11"],w:"Esmen (\"we are\") in John 10:30 and \"not my will but yours\" are the key cases."},
+{t:1273,s:"T",p:"open",h:"Argument from prepositions",d:"Two witnesses; glory \"with you\" (para soi) before the world; received \"from\" the Father; \"in\" the Father; the Spirit \"upon\" me.",r:["John 5:31-37","John 17:5","Acts 2:33","John 10:38","Luke 4:18"],w:"Prepositions describe relations between distinct parties; John 17:5 places that relation before creation."},
+{t:1466,s:"T",p:"open",h:"Submission before the incarnation",d:"Christ did not grasp equality but emptied himself by taking the form of a servant.",r:["Philippians 2:5-11"],w:"He reads the humility as happening before the incarnation, which requires a pre-existent person."},
+{t:1580,s:"O",p:"open",h:"What the debate is not about",d:"Oneness affirms God acting as Father, Son and Spirit and the deity of Jesus and the Spirit. The question is whether the later Western doctrine is taught with exegetical necessity.",r:[],w:"Raises the burden: Nesan must prove the full doctrine (eternal relations, filioque), not just compatibility."},
+{t:1870,s:"O",p:"open",h:"Nesan's earlier concession",d:"Nero says Nesan conceded in another debate that the Trinity is not taught explicitly in the Old Testament.",r:["Deuteronomy 6:4","Isaiah 45:5","1 Corinthians 8:6"],w:"1 Corinthians 8:6 (\"one God, the Father\") anchors his identification of the one God as the Father.",n:"Check the earlier debate before using this point."},
+{t:2061,s:"O",p:"open",h:"\"A self is a person\"",d:"\"I, even I, am he\"; \"I stretched out the heavens by myself.\" God summarises his deity as an I, not a we.",r:["Deuteronomy 32:39","Isaiah 44:24","Deuteronomy 4:35"],w:"Reflexive singulars are read as one self, one person."},
+{t:2306,s:"O",p:"open",h:"One God in many manifestations",d:"God acts by his word, Spirit, glory and name; in the New Testament the distinction is incarnational.",r:["Psalm 33:6","Zechariah 4:6","Exodus 33:18-23","John 1:14","2 Corinthians 5:19","Colossians 2:9"],w:"The same God who worked by his word and Spirit is now in Christ, so no new persons are needed."},
+{t:2403,s:"O",p:"open",h:"The Spirit is God himself near",d:"\"I will put my Spirit within you\"; \"I will come to you\"; \"Christ in you\"; \"the Lord is that Spirit\".",r:["Ezekiel 36:27","John 14:18","Colossians 1:27","2 Corinthians 3:17"],w:"Texts that identify the indwelling Spirit with God and with Christ."},
+{t:2451,s:"O",p:"open",h:"The Memra of the Targums",d:"Aramaic paraphrases speak of God's Memra (word), Shekinah and glory as reverent ways of describing God acting, not distinct hypostases.",r:["John 1:1"],w:"Background for reading the Logos as God's self-expression rather than a second person."},
+{t:2996,s:"T",p:"reb",h:"Echad can be compound",d:"Israel gathered \"as one man\"; husband and wife become \"one flesh\".",r:["Deuteronomy 6:4","Genesis 2:24"],w:"Shows \"one\" can contain more than one person."},
+{t:3044,s:"T",p:"reb",h:"Isaiah 44:24: the Father speaking representationally",d:"The Father says \"by myself\"; the New Testament says he created through the Son.",r:["Isaiah 44:24","1 Corinthians 8:6"],w:"Reconciles \"alone\" with the Son as agent of creation.",n:"White in debate 5 answers differently: the text doesn't identify the person."},
+{t:3140,s:"T",p:"reb",h:"The word of the LORD is a person",d:"\"The word of the LORD came to Zechariah … you will know that the LORD of hosts has sent me to you.\"",r:["Zechariah 4:8-9","John 1:1","John 1:14"],w:"A Word that speaks and is sent: John is reflecting on this when he calls the Logos a person."},
+{t:3578,s:"O",p:"reb",h:"Bara is singular; who is \"us\"?",d:"\"In the beginning God created\": a singular verb. \"Let us\" could be the divine council; if it means distinct beings, that is not the Trinity.",r:["Genesis 1:1","Genesis 1:26"],w:"Answers the plural with grammar and with the heavenly-court reading."},
+{t:3725,s:"O",p:"reb",h:"Fire \"from\" heaven is direction",d:"The second Yahweh shows where the fire came from. \"Two Yahwehs\" is not Trinitarianism.",r:["Genesis 19:24","Amos 4:11"],w:"Treats the double name as locational, not personal; cites the NEB rendering and Calvin."},
+{t:3821,s:"O",p:"reb",h:"Psalm 110 is prophecy",d:"Who would be God's enemy in eternity past? The psalm predicts the Messiah's reign.",r:["Psalm 110:1"],w:"The \"until I make your enemies\" clause dates the scene after the incarnation."},
+{t:3869,s:"O",p:"reb",h:"Daniel 7 interpreted by the angel",d:"The angel's interpretation gives the kingdom to the saints; in Revelation 1 Jesus bears the Ancient of Days' features.",r:["Daniel 7:13-27","Revelation 1:13-16"],w:"Lets Daniel interpret itself before reading persons into the vision."},
+{t:4012,s:"O",p:"reb",h:"An omnipresent person cannot be sent",d:"Sending must be missional; \"world\" in John often means the Jewish world, and the disciples are sent the same way.",r:["John 3:16","John 17:18"],w:"John 17:18 (\"as you sent me, I send them\") shows sending without pre-existence."},
+{t:4060,s:"O",p:"reb",h:"Eis to onoma: calling the name",d:"\"Into the name\" means with mention or invocation of the name; Acts shows it fulfilled.",r:["Matthew 28:19","Acts 2:38","Acts 8:16","Acts 10:48","Acts 19:5"],w:"Reads Matthew 28:19 through the baptisms the apostles performed."},
+{t:4107,s:"O",p:"reb",h:"One name on the forehead",d:"The name of God and the name of the Lamb is one name; one throne belongs to one person.",r:["Revelation 14:1","Revelation 22:3-4"],w:"Singular throne, face and name as the final picture."},
+{t:4256,s:"T",p:"cx",h:"Why does Amos switch only for Sodom?",d:"\"I overthrew some of you\" is first person, but \"Elohim overthrew Sodom\" is third. Nero: \"I think about that\" and falls back on \"interchangeable\".",r:["Amos 4:11"],w:"Nesan uses the switch to show Amos is distinguishing two.",n:"Prepare a clear answer."},
+{t:4449,s:"T",p:"cx",h:"Yahweh said he would go down",d:"If Yahweh is in Sodom, the fire from Yahweh in heaven is from another. Nero: taking that literally limits omnipresence. Nesan: you impose omnipresence on the text.",r:["Genesis 18:21","Genesis 19:24"],w:"Nesan ties 19:24 to 18:21 to block the \"direction\" reading."},
+{t:4737,s:"T",p:"cx",h:"A method for third-person speech",d:"How do you tell self-reference from another person? Nero: the overall narrative; Yahweh often speaks of himself in the third person.",r:["Genesis 18:19"],w:"Nesan asks for a consistent rule; Nero's answer is contextual."},
+{t:4980,s:"T",p:"cx",h:"Is the prophet the one sent?",d:"Nero says the prophet becomes the speaker at \"the LORD of hosts has sent me\". Nesan: verse 11 is one sentence — \"I will dwell in your midst, and you shall know the LORD of hosts has sent me.\"",r:["Zechariah 2:8-11"],w:"The single sentence makes a speaker change hard to sustain."},
+{t:5223,s:"T",p:"cx",h:"\"Are you your word?\"",d:"The word of the LORD comes to Zechariah, so the \"me\" cannot be Zechariah. Nero: \"depending on context,\" as in \"a man of my word\".",r:["Zechariah 4:8-9"],w:"Tests whether \"the word of the LORD\" is God himself or another."},
+{t:5416,s:"O",p:"cx",h:"Who was in the bush?",d:"Nesan: the pre-incarnate Christ. Nero: Exodus 33:12 quotes Exodus 3:10, so wasn't it the Father? Nesan: all three appeared to Moses, \"which leads me to believe Moses was a Trinitarian.\"",r:["Exodus 3:2-10","John 1:18","Exodus 33:2","Exodus 33:12"],w:"Nero uses the quotation to collapse the speakers into one; Nesan answers with the angel as messenger."},
+{t:5800,s:"O",p:"cx",h:"Daniel 2 and 7 as mirror images",d:"Nesan reads the stone \"not made by hands\" as the Son of Man; agrees v.13 is the ascension. He says the Ancient of Days in v.22 is Christ and in v.13 the Father, so \"the Ancient of Days is more than one person.\"",r:["Daniel 2:34-35","Daniel 7:13","Daniel 7:22"],w:"Nero pushes for the angel's interpretation first; Nesan's reading is unusual."},
+{t:6187,s:"O",p:"cx",h:"Which will prayed in Gethsemane?",d:"Nesan: \"an expression of his human will.\" Nero: then it is not evidence of a divine person. Nesan: both wills belong to one person.",r:["Luke 22:42"],w:"Nero uses dyothelitism (two wills) to move the prayer to the humanity.",n:"Field guide quote (Objection 10) confirmed here."},
+{t:6377,s:"O",p:"cx",h:"Emptying and immutability",d:"Nesan: the emptying is by taking on humanity; the divine nature never changed. Nero: then how is a pre-incarnate act a model for us?",r:["Philippians 2:5-8"],w:"Nero turns the \"taking\" reading back toward the human life."},
+{t:6621,s:"O",p:"cx",h:"Why is \"throne\" singular?",d:"Nesan: one being, one throne, shared by three; three thrones would be tritheism.",r:["Revelation 22:3"],w:"Both use the singular throne for their own model."},
+{t:6762,s:"M",p:"qa",h:"Why isn't the Spirit called Jesus' Father?",d:"Nesan: eternal generation from the Father. Nero: Luke 1:35 is about the incarnation; \"Spirit of God\" is God acting.",r:["Luke 1:35","Micah 5:2","Proverbs 30:4"],w:"Nesan uses Micah 5:2 and Proverbs 30:4 for an eternal Son."},
+{t:6863,s:"M",p:"qa",h:"Stephen saw Jesus at the right hand",d:"Nero: right hand means authority; Stephen calls only on Jesus. Nesan: plain reading is two; dying, he could see the Father.",r:["Acts 7:55-59"],w:"Stephen's prayer to Jesus is used by Nero; the vision by Nesan."},
+{t:7205,s:"M",p:"qa",h:"Matthew 28:19 and the prepositions",d:"Nesan: Acts uses en, epi and eis to distinguish kinds of baptism (Jesus', John's, the Spirit's), not to give a formula.",r:["Matthew 28:19","Acts 2:38","Acts 8:16","Acts 10:48"],w:"The varying prepositions are the core of the Trinitarian reply on the formula."},
+{t:7496,s:"M",p:"qa",h:"The Lamb and the one on the throne",d:"Nero: John weeps because he doesn't see the Lamb; the Lamb comes from the throne; only the writer can open the scroll.",r:["Revelation 5:1-7"],w:"Reads the Lamb as proceeding from God rather than beside him."},
+{t:7740,s:"O",p:"qa",h:"John 1:1 as a wisdom hymn",d:"Nero reads John 1 \"similar to Dunn and Hurtado\": literary personification; theos is qualitative. Nesan: Zechariah 4:8-9 shows the Word as a person.",r:["John 1:1-18","Proverbs 8:22-31","Zechariah 4:8-9"],w:"The personification reading of wisdom literature is set against Zechariah's speaking Word."},
+{t:7884,s:"M",p:"qa",h:"Unity and salvation",d:"Nesan: better divided over truth than united over error. Nero: \"I wouldn't just send a person to hell\" over the Godhead; the line is the new birth.",r:[],w:"Shows how each side weighs the stakes."},
+{t:8080,s:"T",p:"close",h:"Plain reading versus reinterpretation",d:"Nesan says he took texts at face value; Nero had to switch speakers in Zechariah and impose omnipresence; his three syllogisms were not answered.",r:["2 Corinthians 13:14"],w:"Closes with the three-fold benediction."},
+{t:8323,s:"O",p:"close",h:"Assumption, not statement",d:"Person was never defined; burdens unmet; 20,000 singular pronouns against a few plurals; Genesis 1:1's singular verb.",r:["Genesis 1:1","John 17:5"],w:"Returns to the singular grammar as the overwhelming pattern."}
+]},
+{
+id:"nesan-smith", short:"Nesan v Smith",
+title:"Samuel Nesan vs. Rodney Smith",
+topic:"Trinity versus Oneness (Malaysia)",
+O:"Rodney Smith", T:"Samuel Nesan",
+videos:{a:{id:"zpwjR6cPnVI",len:4889,label:"Main debate"},b:{id:"reXCSVI2uz8",len:2215,label:"Q&A video"}},
+phases:[[0,"intro","Intro"],[150,"open","Nesan opens"],[919,"open","Smith opens"],[1571,"reb","Rebuttals"],[2461,"cx","Cross-examination"],[4354,"close","Closings"],[4889,"qa","Q&A video"]],
+m:[
+{t:150,s:"T",p:"open",h:"Five statements; four agreed",d:"One God; the Father, the Son and the Spirit are each God; they are not the same person. Smith agrees with the first four.",r:["Deuteronomy 6:4","1 Corinthians 8:6","John 1:1"],w:"Narrows the debate to the fifth statement."},
+{t:392,s:"T",p:"open",h:"No possible world where a father is his own son",d:"The only begotten God who is in the bosom of the Father has made him known.",r:["John 1:18"],w:"Monogenēs theos used as proof that the begotten is distinct from the begetter."},
+{t:541,s:"T",p:"open",h:"\"Is Jesus well pleased with himself?\"",d:"Let us; we are one; your throne, O God; not my will but yours; you are my beloved Son.",r:["Genesis 1:26","John 10:30","Hebrews 1:8","Luke 22:42","Mark 1:11"],w:"Same pronoun argument as debate 2, sharpened with the baptism voice."},
+{t:689,s:"T",p:"open",h:"Two witnesses",d:"\"If I alone bear witness … my testimony is not true\"; the Father bears witness.",r:["John 5:31","John 5:37","John 17:5"],w:"If Jesus were the Father there would be only one witness."},
+{t:919,s:"O",p:"open",h:"Biblical means expressly stated",d:"We discover doctrine, we don't develop it. A deduced statement is non-biblical; one that contradicts Scripture is unbiblical.",r:[],w:"Sets a standard he expects the Trinity to fail. Nesan later turns it back on him."},
+{t:1164,s:"O",p:"open",h:"Bara and vayomer are singular",d:"\"He created\", \"he said\" throughout Genesis 1, including 1:26; \"in his own image\" in 1:27; the heavens are plural but God is singular.",r:["Genesis 1:1","Genesis 1:3","Genesis 1:26-27","Genesis 2:1"],w:"Grammar of the creation account as evidence of one person."},
+{t:1212,s:"O",p:"open",h:"Who, singular",d:"\"I am Yahweh and there is no other\"; the Father is the only true God; God is Spirit and the Father seeks worshippers.",r:["Isaiah 45:18","Isaiah 45:21","Isaiah 44:24","Isaiah 46:5","Mark 12:29-32","Malachi 2:10","John 17:3","John 4:23-24"],w:"Identifies the one God with the Father and with Spirit."},
+{t:1408,s:"O",p:"open",h:"Synonymity texts",d:"Knowing Jesus is knowing the Father; \"another Comforter … I will come to you\"; the indwelling Spirit is \"Christ in you\".",r:["John 8:19","John 14:7-9","John 14:16-18","Colossians 1:27","2 Corinthians 13:5"],w:"Texts where Father, Son and Spirit are spoken of interchangeably."},
+{t:1571,s:"T",p:"reb",h:"Where is \"solitary in being\" expressly stated?",d:"Nesan applies Smith's standard to Smith. Sonship only at the incarnation denies the eternal Son; Peter confessed \"the Son of God\", not \"the Father\".",r:["Matthew 16:16-18"],w:"The confession the church is built on is that Jesus is the Son."},
+{t:1720,s:"T",p:"reb",h:"\"It's not a choir\"",d:"Singular pronouns are expected because one speaks at a time; plurals appear when God speaks within himself.",r:["Genesis 1:26","Genesis 3:22","Isaiah 6:8"],w:"Explains both singular and plural pronouns in one model."},
+{t:1817,s:"T",p:"reb",h:"Two Yahwehs; echad",d:"Yahweh rains fire from Yahweh; Amos repeats it. Why echad and not yachid?",r:["1 Corinthians 8:6","Genesis 19:24","Amos 4:11","Deuteronomy 6:4","Genesis 2:24"],w:"Same Old Testament distinction texts as debate 2."},
+{t:2013,s:"O",p:"reb",h:"The four-persons problem",d:"The Athanasian Creed is late and unbiblical. If the one God is a \"he\" and each person is a \"he\", that is four. Why does the Father–Son duality prevail with no Spirit in 1 Corinthians 8:6?",r:["1 Corinthians 8:6","Romans 9:4-5"],w:"Romans 9:5: Israelite according to the flesh, God over all — dual nature in one Christ."},
+{t:2263,s:"O",p:"reb",h:"By him, through him, for him",d:"Dia can mean agency without another person (Hebrews 1:3, \"by himself purged our sins\"). All things are \"for him\", yet \"we for the Father\".",r:["Colossians 1:15-17","Hebrews 1:3","1 Corinthians 8:6","John 1:3"],w:"Uses Paul's prepositions to collapse the Father and Son as Creator."},
+{t:2362,s:"O",p:"reb",h:"Begotten on a day",d:"\"This day I have begotten you\"; \"when the fullness of time had come\"; \"in these last days\".",r:["Psalm 2:7","Acts 13:33","Galatians 4:4","Hebrews 1:1-2"],w:"Time-stamps on begetting answer the eternal-generation premise."},
+{t:2461,s:"T",p:"cx",h:"Where in Psalm 2 is the incarnation?",d:"Smith: \"It says a specific day\" — he can't point to more in the psalm.",r:["Psalm 2:7"],w:"Nesan reads Psalm 2 as the exaltation after the resurrection.",n:"Prepare a stronger reading."},
+{t:2605,s:"T",p:"cx",h:"\"Justified by the Spirit\"",d:"If God manifest in flesh and the Spirit are one person, is God justified by himself? Smith explains the Father anointing Jesus with the Spirit.",r:["1 Timothy 3:16","Acts 10:38"],w:"Nesan uses the clause to show distinction between the manifested one and the Spirit."},
+{t:2751,s:"O",p:"cx",h:"\"Two different kinds of persons\"",d:"Smith: a divine person and a human person — \"max two persons\" for 2,000 years. Nesan: \"Now you've got two persons; all I need is one more.\"",r:[],w:"The turning point of the debate.",n:"Cuts against the guide's rule \"never persons in God\"."},
+{t:2898,s:"T",p:"cx",h:"To whom did he humble himself?",d:"Smith: the man Christ Jesus submitted to God the Father; we imitate a human example.",r:["Philippians 2:5-11","1 Timothy 2:5"],w:"1 Timothy 2:5 locates the mediator in the humanity."},
+{t:3189,s:"T",p:"cx",h:"Pros ton theon",d:"Smith: the Logos is God's material self-expression, the Spirit his immaterial; pros can mean \"pertaining to\"; the beginning is creation.",r:["John 1:1","John 1:18"],w:"Nesan uses \"with God\" for two persons; Smith reads it as relation of expression."},
+{t:3380,s:"O",p:"cx",h:"Is God a \"who\"?",d:"Nesan: \"God\" can name each person or all three together. Smith: so four whos? Nesan: four cases, not four persons.",r:["John 1:18"],w:"Smith presses the logic of calling God a person and three persons."},
+{t:3526,s:"O",p:"cx",h:"Isaiah 44:24: which person?",d:"Nesan: the Father speaking representationally; \"alone\" excludes helpers and other gods.",r:["Isaiah 44:24","1 Corinthians 8:6"],w:"Concedes the speaker is one person."},
+{t:3718,s:"O",p:"cx",h:"Why is God called Father?",d:"Nesan: because he eternally begets the Son; begetting implies procession, as a word proceeds from a speaker.",r:["Micah 5:2"],w:"Eternal generation grounded in \"goings forth from everlasting\"."},
+{t:3766,s:"O",p:"cx",h:"Two Powers in Heaven",d:"Did the Jews worship a Trinity? Nesan cites Alan Segal's study of early Jewish \"two powers\" belief, and Genesis 19:24 with Amos 4:11.",r:["Genesis 19:24","Amos 4:11"],w:"Academic support for plurality in Jewish thought."},
+{t:3909,s:"O",p:"cx",h:"Three reasons for \"Son of God\"",d:"Eternal begetting, the incarnation, and exaltation in Psalm 2.",r:["John 1:1","Luke 1:35","Psalm 2:7"],w:"Holds both incarnational and eternal sonship."},
+{t:4008,s:"O",p:"cx",h:"How many wills?",d:"Two: human and divine; the divine will is shared by all three persons.",r:["Luke 22:42","John 6:38"],w:"Same dyothelite answer as in debate 2."},
+{t:4056,s:"O",p:"cx",h:"Why does the Father get the glory?",d:"Nesan: \"I don't think Scripture gives us any insight to that mystery.\"",r:["Colossians 1:16","John 3:16","Philippians 2:11"],w:"Smith shows the Father consistently receives the credit."},
+{t:4154,s:"O",p:"cx",h:"Father or Spirit doing the works?",d:"Nesan answers with perichoresis, the mutual indwelling of the persons.",r:["John 14:10","Matthew 12:28"],w:"Smith uses the overlap to argue the Spirit is the Father."},
+{t:4354,s:"T",p:"close",h:"\"He conceded more than one person\"",d:"Begetting never involves one person; Smith admitted two; the Spirit makes three.",r:["Deuteronomy 6:4","John 3:16"],w:"Rests on the cross-examination admission."},
+{t:4549,s:"O",p:"close",h:"Personally distinct and personally synonymous",d:"The paradox of the incarnation; we shall see the Father; one throne and his face.",r:["John 14:7","John 14:18","John 14:23","1 John 3:1-2","Revelation 22:3-4"],w:"\"We will come\" is read as Father and Son together as the indwelling Spirit."},
+{t:0,v:"b",s:"M",p:"qa",h:"The right hand of God",d:"Smith: an omnipresent being has no right side; it is power and glory. Nesan: the right-hand texts explicitly teach the Trinity.",r:["Acts 7:55-56","Acts 2:33"],w:"Acts 2:33 (exalted, received the promise from the Father) is Nesan's key text."},
+{t:246,v:"b",s:"T",p:"qa",h:"Gethsemane and Nestorianism",d:"Smith: God does not pray to God. Nesan: splitting the human and divine Jesus risks Nestorianism.",r:["Luke 22:42"],w:"Nesan warns against two persons in Christ."},
+{t:343,v:"b",s:"M",p:"qa",h:"Is a non-Trinitarian a heretic?",d:"Nesan: the church condemned modalistic monarchianism. Smith: no council condemned Oneness; the Athanasian Creed is pseudonymous and unratified.",r:[],w:"History of creeds."},
+{t:1802,v:"b",s:"O",p:"qa",h:"\"Simultaneous modalism\"",d:"Asked if heaven was empty during the incarnation, Smith says God did two things at once — \"this is simultaneous modalism.\"",r:[],w:"His own label for the view.",n:"Clashes with the guide's \"Oneness is not modalism\" card."},
+{t:630,v:"b",s:"O",p:"qa",h:"Was the early church Oneness?",d:"Smith claims many modalist bishops at Nicaea and that Callistus excommunicated Hippolytus; Nesan: the apostles were \"experiential Trinitarians\".",r:[],w:"Smith admits he is not a church-history expert.",n:"Don't repeat these claims without a source."},
+{t:679,v:"b",s:"M",p:"qa",h:"\"Not even the Son\"",d:"Nesan: the Son voluntarily limited his knowledge. Smith: a limit of his humanity.",r:["Mark 13:32","John 21:17"],w:"Both account for the limit differently."},
+{t:827,v:"b",s:"M",p:"qa",h:"\"We will come\"",d:"Nesan: a plurality, by perichoresis. Smith: Father and Son together are the indwelling Spirit.",r:["John 14:23"],w:"A favourite verse for both."},
+{t:924,v:"b",s:"M",p:"qa",h:"Isn't Matthew 28:19 clear enough?",d:"Smith: the singular name is Jesus Christ, as Acts shows. Nesan: epi, eis and en vary, so Acts marks the kind of baptism.",r:["Matthew 28:18-19","Acts 2:38","Acts 8:16","Acts 10:48","Acts 22:16"],w:"The preposition argument again."},
+{t:1068,v:"b",s:"M",p:"qa",h:"Psalm 110:1",d:"Smith: the man ascends and is exalted. Nesan: Yahweh to Adoni — two persons, and David knew it.",r:["Psalm 110:1","1 Corinthians 15:45"],w:"Most quoted psalm in the New Testament."},
+{t:1268,v:"b",s:"M",p:"qa",h:"Is the other side saved?",d:"Smith: \"We need to believe in Jesus to be saved, and both of us do.\" Nesan won't speculate but calls the missing formula troubling.",r:["John 20:31"],w:"Smith uses John 20:31 as the minimum.",n:"Differs from the guide's New Birth position."},
+{t:1412,v:"b",s:"M",p:"qa",h:"Did God die, or a man?",d:"Smith: God became mortal so he could die. Nesan: communication of attributes — the person died.",r:["Acts 20:28"],w:"Both affirm the infinite value of the death."},
+{t:1606,v:"b",s:"M",p:"qa",h:"Can God be tempted?",d:"Nesan: two natures in one person. Smith: tempted in mortal humanity, unable to sin as God.",r:["James 1:13","Matthew 4:1","Colossians 2:9"],w:"James 1:13 frames the dilemma."},
+{t:1947,v:"b",s:"M",p:"qa",h:"Who raised Jesus?",d:"Nesan: \"The answer is yes\" — inseparable works. Smith: then why not the crucifixion too?",r:["Romans 8:11","Galatians 1:1","John 10:18"],w:"Three texts credit three agents."},
+{t:2089,v:"b",s:"M",p:"qa",h:"What does Jesus' baptism teach?",d:"Nesan: Day of Atonement typology. Smith: an example for us, with the one Spirit present everywhere.",r:["Leviticus 16","Isaiah 40:3","John 3:5","John 14:10"],w:"Two very different readings of the scene."}
+]},
+{
+id:"perkins-shamoun", short:"Perkins v Shamoun",
+title:"Roger Perkins vs. Sam Shamoun (2020)",
+topic:"Oneness vs. Trinity dialogue on six set texts",
+O:"Roger Perkins", T:"Sam Shamoun",
+videos:{a:{id:"kg6L6gsk1VE",len:8656,label:"Full dialogue"}},
+phases:[[0,"open","Openings"],[890,"cx","Isaiah 44:24"],[1875,"cx","John 1:1"],[2797,"cx","Colossians 2:9"],[3818,"cx","Matthew 10:32"],[5043,"cx","Isaiah 9:6"],[5969,"cx","John 10:30"],[7094,"qa","Open exchange"],[8172,"close","Closings"]],
+m:[
+{t:49,s:"O",p:"open",h:"Start with the Old Testament",d:"Bara in Genesis 1:1 is masculine singular; the Shema is followed by singular pronouns; Isaiah's \"beside me there is no saviour\".",r:["Genesis 1:1","Deuteronomy 6:4","Isaiah 43:10-11","Isaiah 45:21"],w:"Singular verbs and pronouns as the identity of Yahweh."},
+{t:397,s:"T",p:"open",h:"Singular grammar is used of nations",d:"Hebrew uses singular verbs and pronouns for whole peoples, so singular grammar proves one being, not one person. And it uses plurals of God.",r:[],w:"Sets up his main counter."},
+{t:890,s:"O",p:"cx",h:"Parsing Isaiah 44:24",d:"Every form is masculine singular: Redeemer, formed, made, alone, stretched out. \"Show me a singular first-person speaker who is more than one person.\"",r:["Isaiah 44:24"],w:"The strongest \"alone\" text, parsed word by word."},
+{t:1184,s:"T",p:"cx",h:"\"Your Makers are your Husbands\"",d:"Plural participles of God: Makers and Husbands (Isaiah 54:5), Creators (Ecclesiastes 12:1), my Makers (Job 35:10), his Makers (Psalm 149:2).",r:["Isaiah 54:5","Ecclesiastes 12:1","Job 35:10","Psalm 149:2"],w:"If God is one person, why plurals at all? A Trinitarian expects both.",n:"The guide needs a Hebrew answer here."},
+{t:1432,s:"O",p:"cx",h:"Concedes the plural; points to the Septuagint",d:"Perkins agrees the forms are masculine plural, notes the Septuagint renders them singular, and asks why stop at three.",r:["Isaiah 54:5","Ecclesiastes 12:1"],w:"Moves to the Greek to show the plural wasn't read as persons."},
+{t:1579,s:"T",p:"cx",h:"\"Bait and switch\"",d:"Shamoun: you appealed to Hebrew, then ran to Greek. Gender of nouns doesn't tell the gender of the thing (ruach, chokmah are feminine).",r:[],w:"Turns the language switch into a credibility point."},
+{t:1875,s:"T",p:"cx",h:"Came from God, going to God",d:"Every time John uses pros ton theon of Jesus it means personal communion. If he went to the Father as a person, he came from the Father as one.",r:["John 1:1","John 13:3","John 16:25-31"],w:"John 16:25 (\"I speak plainly\") blocks a figurative reading."},
+{t:2069,s:"O",p:"cx",h:"A human being went back",d:"Perkins: the one going back to God was God in the flesh, a man. \"We believe in a distinction between Father, Son and Spirit, not God the Father, God the Son, God the Holy Spirit.\"",r:["John 13:3"],w:"Assigns the going to the humanity."},
+{t:2259,s:"T",p:"cx",h:"He became flesh after being with God",d:"The Word was with God before becoming flesh; the eternal life was \"with the Father\".",r:["John 1:14","1 John 1:2"],w:"1 John 1:2 uses the same pros language."},
+{t:2797,s:"O",p:"cx",h:"The articular Godhead",d:"Tēs theotētos has the article, so it is definite: \"there is one person in the God and he is Jesus Christ.\"",r:["Colossians 2:9","Colossians 2:10"],w:"The definite article used to argue for one person."},
+{t:2994,s:"T",p:"cx",h:"\"Quote one lexicon\"",d:"Thayer defines theotēs as the state of being God, divinity as essence. Shamoun challenges Perkins three times to cite a source that it means person.",r:["Colossians 2:9"],w:"Lexical definition against the grammar argument.",n:"Perkins cites none. Base the guide's Colossians 2:9 card on \"all the fullness\"."},
+{t:3818,s:"T",p:"cx",h:"\"Before my Father in heaven\"",d:"If Jesus is the Father in the flesh, he confesses people before himself.",r:["Matthew 10:32-33"],w:"Personal distinction at the judgment."},
+{t:4011,s:"O",p:"cx",h:"The mediator is a man",d:"This is Christ in his mediatorial role. God will judge by a man. The Father is God transcendent, the Son the same God descended, the Spirit God indwelling.",r:["1 Timothy 2:5","Acts 17:31"],w:"Places the distinction in the incarnation."},
+{t:4600,s:"T",p:"cx",h:"Israel spoken of as one man",d:"\"Let Israel hope … he will redeem Israel\": singular grammar for millions.",r:["Psalm 130:7-8"],w:"Proof that singular grammar doesn't mean one person."},
+{t:5043,s:"O",p:"cx",h:"\"The Mighty God, the Eternal Father\"",d:"Proper names are definite; how many fathers are in the Godhead? You can't father eternity.",r:["Isaiah 9:6","Malachi 2:10"],w:"Reads the titles as identifying the child with the Father."},
+{t:5238,s:"T",p:"cx",h:"\"Father of eternity\"",d:"Avi-ad means possessor or source of eternal life (compare Abigail). The Jews called Abraham father and God father.",r:["Isaiah 9:6","John 8:39-41"],w:"Shows \"father\" can be used without making someone God the Father."},
+{t:5675,s:"T",p:"cx",h:"God knows the mind of the Spirit",d:"\"He who searches the hearts knows what the mind of the Spirit is.\"",r:["Romans 8:26-27"],w:"If the Spirit is the Father, God knows his own mind.",n:"Perkins never answers directly. Prepare an answer."},
+{t:5772,s:"O",p:"cx",h:"God has one mind",d:"\"God is not a man that he should change his mind\" — singular mind with singular pronouns.",r:["Numbers 23:19","1 Samuel 15:29"],w:"Counters \"three minds\"."},
+{t:5969,s:"T",p:"cx",h:"No one can snatch them out of my hand",d:"Jesus claims Yahweh's work; esmen is plural; hen is neuter.",r:["John 10:27-30","Deuteronomy 32:39","Psalm 95:7"],w:"Echoes of Yahweh texts show deity without identity."},
+{t:6503,s:"O",p:"cx",h:"Hen versus heis",d:"The NET note and Carson: hen is neuter, not one person. Then heis (masculine) in Mark 12:29 means God is one person.",r:["John 10:30","Mark 12:29"],w:"Turns the Trinitarian grammar argument around."},
+{t:6746,s:"T",p:"cx",h:"David's Lord",d:"Jesus follows the Shema by asking how the Messiah is David's Lord; neuter pronouns are used of God too.",r:["Mark 12:35-37","John 4:22","1 John 1:1-3"],w:"Two persons within the Shema's \"one Lord\"."},
+{t:7094,s:"O",p:"qa",h:"Wallace on the Spirit",d:"Perkins cites Wallace (BBR 13): grammar can't prove the Spirit is a person. Shamoun: Wallace still affirms it. Asked if the Spirit is personal, Perkins says yes.",r:["John 14:26","John 16:13"],w:"The same Wallace article the field guide uses."},
+{t:7291,s:"T",p:"qa",h:"\"Whose mind does God know?\"",d:"Shamoun asks repeatedly; Perkins answers that the Spirit intercedes for us.",r:["Romans 8:27","Galatians 4:6"],w:"Still unanswered at the end."},
+{t:7579,s:"T",p:"qa",h:"One heart for many people",d:"God gave Judah \"one heart\"; so \"one mind\" doesn't mean one person.",r:["2 Chronicles 30:12"],w:"Answers Perkins' one-mind texts."},
+{t:7828,s:"T",p:"qa",h:"Two bodies at the baptism?",d:"The Spirit descended in bodily form like a dove while Jesus stood in his human body. Perkins: \"I'm not going to say that's two bodies.\"",r:["Luke 3:22"],w:"Pushes the omnipresence explanation.",n:"Prepare a clear answer."},
+{t:8074,s:"O",p:"qa",h:"Not limited to three",d:"Perkins: \"three simultaneous manifestations, but not just limited\" — Son of Man, the seven Spirits; \"Christological polymorphism\".",r:["Revelation 1:4","Daniel 7:13"],w:"His own description of the model.",n:"Decide whether the guide uses this framing."},
+{t:8172,s:"O",p:"close",h:"\"Quad-ritarians\"",d:"Three minds and bodies, plus the human Son. A heaven or hell issue.",r:["Mark 12:29"],w:"Closes on the Shema."},
+{t:8361,s:"T",p:"close",h:"The plurals went unanswered",d:"God is incorporeal by nature; only the Son has a body; Luke 3:22 shows two; Romans 8:27 unanswered.",r:["Luke 3:22","Romans 8:27"],w:"Closes on his two unanswered questions."}
+]},
+{
+id:"white-perkins", short:"White v Perkins",
+title:"James White vs. Roger Perkins (Brisbane 2011)",
+topic:"Did the Son, as a self-conscious divine person, exist before the incarnation?",
+O:"Roger Perkins", T:"James White",
+videos:{a:{id:"U-KMGuXCs-c",len:11315,label:"Full debate"}},
+phases:[[0,"intro","Intro"],[291,"open","White opens"],[1862,"open","Perkins opens"],[3469,"reb","Rebuttals"],[6244,"cx","Cross-examination"],[9268,"close","Closings"],[10294,"qa","Audience Q&A"]],
+m:[
+{t:291,s:"T",p:"open",h:"One issue settles it",d:"If the Son acted as a person before Bethlehem, Oneness is refuted. Sola scriptura and tota scriptura: all of Scripture must be harmonised.",r:[],w:"Narrows the debate to pre-existence."},
+{t:537,s:"T",p:"open",h:"Philippians 2: the verbs tell the story",d:"\"Existed in the form of God\", \"did not consider\", \"emptied himself\" by taking the form of a servant. Considering is what a person does, and it comes before being made in human likeness.",r:["Philippians 2:5-11"],w:"Verb order puts a personal act before the incarnation."},
+{t:928,s:"T",p:"open",h:"\"The glory I had with you\"",d:"In any normal language, one person speaking to another, about a time before the world existed. Robertson: para seautō, \"by the side of thyself\".",r:["John 17:3-5","Isaiah 42:8","Isaiah 48:11"],w:"Yahweh shares his glory with none, so a mere human nature couldn't claim it."},
+{t:1321,s:"T",p:"open",h:"The Word was, was with, was God",d:"Ēn: as far back as you go the Word already was; pros: relationship; theos: nature. John 1:18 is the bookend: God the only Son at the Father's side.",r:["John 1:1-3","John 1:18"],w:"Grammar of John 1:1 read with 1:18."},
+{t:1616,s:"T",p:"open",h:"\"A body you have prepared for me\"",d:"Said \"when he came into the world\" — who is speaking, and to whom?",r:["Hebrews 10:5"],w:"Speech before taking a body."},
+{t:1665,s:"T",p:"open",h:"Who is the mediator now?",d:"Christ appears before God for us. If the Father became the Spirit, before whom does Jesus stand?",r:["Hebrews 9:24"],w:"Ties pre-existence to justification.",n:"Perkins answers only in his closing."},
+{t:1910,s:"O",p:"open",h:"Build from the foundation",d:"Trinitarians start with the New Testament roof; Oneness with the Old Testament foundation. The law is a tutor to Christ.",r:["Galatians 3:24","Ephesians 2:20"],w:"Ephesians 2:20 (apostles and prophets share one foundation)."},
+{t:2200,s:"O",p:"open",h:"No biblical distinction between being and person",d:"Yahweh appears about 7,000 times; about 9,000 singular pronouns; never three individuals.",r:[],w:"Statistical argument."},
+{t:2345,s:"O",p:"open",h:"One God with a human mind",d:"God assumed a human mind. Jesus slept and grew weary as man; God neither slumbers nor faints.",r:["Psalm 121:4","Isaiah 40:28","John 4:6"],w:"Explains apparent distinctions by the two natures."},
+{t:2490,s:"O",p:"open",h:"\"I did not come of myself\"",d:"Apostellō means to order one to go. The first and third persons ordered the second to Calvary.",r:["John 7:28","John 8:42"],w:"Turns the sending language against eternal co-equality."},
+{t:2687,s:"O",p:"open",h:"\"We know what we worship\"",d:"Oida suggests full knowledge (Vine). The Jews knew God, and they did not worship a Trinity.",r:["John 4:22"],w:"Jesus affirming Jewish knowledge of God."},
+{t:2786,s:"O",p:"open",h:"\"Your God will come\"",d:"Isaiah promised God himself would come, not a second person.",r:["Isaiah 35:4","Isaiah 44:6","Isaiah 43:11-12"],w:"Messianic hope as the coming of the one God."},
+{t:2979,s:"O",p:"open",h:"Heis: one person",d:"Lexicons and translations render the masculine heis as one person; White's own book says the masculine denotes personhood.",r:["Mark 12:29","Galatians 3:20","Ezekiel 33:24"],w:"Turns White's John 10:30 argument around.",n:"White says Galatians 3:20 is about mediation."},
+{t:3371,s:"O",p:"open",h:"The full measure of deity",d:"Plērōma: the full measure (BDAG); the whole completeness of God's being (Vine).",r:["Colossians 2:9"],w:"Fullness rather than a part."},
+{t:3517,s:"T",p:"reb",h:"Your method would gut Hebrews",d:"If the Old Testament caps revelation, the whole type-and-fulfilment argument of Hebrews fails. The Trinity is revealed in the incarnation and Pentecost.",r:["Hebrews 1:1-2"],w:"Defends progressive revelation."},
+{t:3616,s:"T",p:"reb",h:"The Son in the Old Testament",d:"Kiss the Son; Psalm 22; the suffering servant; the I AM; Genesis 18; Isaiah saw his glory; a son is given.",r:["Psalm 2:12","Psalm 22","Isaiah 53","Isaiah 43:10","Genesis 18","Isaiah 6","John 12:41","Isaiah 9:6"],w:"John 12:41 is key: Isaiah saw Jesus' glory."},
+{t:3714,s:"T",p:"reb",h:"\"Of himself\" means authority",d:"He came voluntarily but by the Father's authority; he humbled himself.",r:["John 8:42","John 5:19","Philippians 2:8"],w:"Harmonises sending with voluntariness."},
+{t:3907,s:"T",p:"reb",h:"\"We are one\"",d:"Plural esmen: oneness of purpose in salvation, not of person.",r:["John 10:28-30"],w:"Answers the heis/hen point."},
+{t:4053,s:"T",p:"reb",h:"Galatians 3:20 is about mediation",d:"A mediator implies two parties; God is one party. As a Lockman consultant he says the Amplified isn't teaching Unitarianism.",r:["Galatians 3:20"],w:"Context of the verse."},
+{t:4200,s:"T",p:"reb",h:"Colossians 2:9 in context",d:"Colossians 1 already distinguishes the Son and makes him Creator. \"Dwells\" is present tense: is that union still there?",r:["Colossians 1:13-17","Colossians 2:9"],w:"Reads 2:9 after chapter 1."},
+{t:4443,s:"O",p:"reb",h:"Cutting God into parts",d:"One Yahweh on earth, another in heaven? Philippians 2 is about Christ Jesus, the historical Messiah.",r:["Isaiah 35:4","Genesis 19:24","Philippians 2:5"],w:"Turns White's Genesis 19:24 against divine simplicity."},
+{t:4780,s:"O",p:"reb",h:"\"The whole person speaking\"",d:"The Father is \"the only true God\"; Jesus calls himself \"a man who told you the truth\". If the whole person speaks in John 17:5, does that include the humanity?",r:["John 17:3","John 8:40","John 17:5"],w:"Uses White's own principle against him."},
+{t:5020,s:"O",p:"reb",h:"\"My God from my mother's womb\"",d:"If Hebrews 10:5 is pre-incarnate, the Son had a God before the incarnation.",r:["Hebrews 10:5-7","Psalm 22:10"],w:"Answers White's Hebrews question."},
+{t:5070,s:"O",p:"reb",h:"Plural verb, singular verb",d:"If esmen means two persons, why is the verb singular for God and the Lamb in Revelation 21:22?",r:["John 10:30","Revelation 21:22"],w:"Consistency challenge on grammar."},
+{t:5265,s:"T",p:"reb",h:"Before the world was",d:"The human nature isn't eternal, so only a divine person can speak of glory before creation.",r:["John 17:5"],w:"Answers the \"whole person\" challenge."},
+{t:5362,s:"T",p:"reb",h:"Alone, yet through the Son",d:"Isaiah 44:24 teaches monotheism; the New Testament shows Father, Son and Spirit creating. Yahweh can take form without ceasing to be omnipresent.",r:["Isaiah 44:24","Colossians 1:16-17","Genesis 18:1"],w:"Harmonises \"alone\" with the persons."},
+{t:5700,s:"O",p:"reb",h:"Separate or not?",d:"Perkins plays clips of White saying \"no way to separate the Father from the Son\" and \"separate divine persons\".",r:[],w:"Charges inconsistency and tritheism."},
+{t:6244,s:"T",p:"cx",h:"Who considered, and when?",d:"White asks who performed \"did not consider\" and \"emptied\". Perkins: the historical Messiah during his human life.",r:["Philippians 2:6-7"],w:"White presses verb order."},
+{t:6642,s:"O",p:"cx",h:"\"He added humanity to himself\"",d:"Perkins defines the emptying as taking on humanity. White: then \"did not consider\" comes before the incarnation. Perkins: \"I am not saying before.\"",r:["Philippians 2:6-7"],w:"The decisive exchange on Philippians 2.",n:"The guide's Philippians 2 card should address verb order."},
+{t:6739,s:"O",p:"cx",h:"The Logos as plan",d:"Perkins: the Logos is the thought and plan in God's mind, and also God manifest in flesh. Para with the dative can mean \"in the judgement of\".",r:["John 17:5","John 1:1"],w:"A minority reading of para soi.",n:"Check the cited lexicons."},
+{t:7132,s:"O",p:"cx",h:"Image means human figure?",d:"Perkins reads eikōn as a human figure, so verse 16's \"him\" is that image.",r:["Colossians 1:15-16"],w:"Ties the creation clause to the incarnate one.",n:"Check BDAG's eikōn entry before using."},
+{t:7231,s:"T",p:"cx",h:"Centres of consciousness",d:"White affirms three times that Father, Son and Spirit are distinct centres of consciousness, sharing one being.",r:[],w:"Basis of Perkins' tritheism charge."},
+{t:7473,s:"T",p:"cx",h:"Why singular means person only in the New Testament",d:"White: direct address between Father and Son about pre-creation existence has no Old Testament parallel. Isaiah 6 is Jesus via John 12:41.",r:["John 17:5","Isaiah 6:1","John 12:41"],w:"Context, not pronouns alone."},
+{t:7714,s:"T",p:"cx",h:"\"The Lord is the Spirit\"",d:"Background is Moses' veil; turning to the Lord, the Spirit, removes it.",r:["2 Corinthians 3:16-18","Exodus 34:34"],w:"White's answer to a key Oneness text."},
+{t:8149,s:"O",p:"cx",h:"\"That plan was a person\"",d:"White: so the \"him\" who created is a plan? Perkins: the plan was the Messiah, so yes, a person.",r:["Colossians 1:15-17"],w:"Exposes tension in the plan reading."},
+{t:8636,s:"T",p:"cx",h:"Isaiah 44:24: which person?",d:"White: it doesn't identify the person; all were involved in creation.",r:["Isaiah 44:24"],w:"Differs from Nesan's answer in debate 3."},
+{t:8930,s:"T",p:"cx",h:"No formula in Acts",d:"White: Acts gives no specific formula; the specific formula is in Matthew 28; the name is the revealed character of the triune God.",r:["Matthew 28:19","1 Corinthians 10:2"],w:"\"Baptized into Moses\" used to show what \"into the name\" means.",n:"Closest match to the guide's \"their own scholars admit\" baptism claim."},
+{t:9026,s:"O",p:"cx",h:"One throne, one face, one name",d:"White: read the whole book; the Lamb was already distinguished from the one on the throne.",r:["Revelation 22:3-4","1 Corinthians 15:28"],w:"Context of Revelation."},
+{t:9171,s:"O",p:"cx",h:"Who sent the Son?",d:"The Father — but Luke 4:18 says the Spirit sent him. White: different context, different sending.",r:["Luke 4:18","Isaiah 61:1"],w:"Perkins uses two senders to merge Father and Spirit."},
+{t:9268,s:"T",p:"close",h:"Honour the Son",d:"Exegesis untouched; the mediator question unanswered. \"Whoever denies the Son does not have the Father.\"",r:["John 5:23","1 John 2:23"],w:"Makes the issue one of salvation."},
+{t:9851,s:"O",p:"close",h:"\"He that has seen me\"",d:"The mediator is the man Christ Jesus; seeing Jesus is seeing the Father; the Lord is the Spirit; God manifest in the flesh.",r:["1 Timothy 2:5","John 14:9","2 Corinthians 3:17","Colossians 2:9","1 Timothy 3:16"],w:"Closes with plain statements of identity."},
+{t:10343,s:"T",p:"qa",h:"How can God send himself?",d:"White: as God sent prophets; sending is authority. Perkins: prophets were separate humans.",r:["John 8:42"],w:"Sending language."},
+{t:10583,s:"T",p:"qa",h:"\"My God, my God\"",d:"White: quoting Psalm 22 calls the whole psalm to mind; nothing says the Father turned away.",r:["Matthew 27:46","Psalm 22:1"],w:"Corrects a popular sermon point."},
+{t:10725,s:"O",p:"qa",h:"The Angel of the LORD",d:"Perkins: \"To which of the angels did he ever say, You are my Son?\" The angels were told to worship him when he came.",r:["Hebrews 1:5-6","Isaiah 6"],w:"Answers the Christophany argument."},
+{t:10870,s:"O",p:"qa",h:"\"My God from my mother's womb\"",d:"Perkins: odd for God the Son to call another person his God. White: a true man worships God.",r:["Matthew 27:46","Psalm 22:10"],w:"Same text, opposite uses."},
+{t:11016,s:"O",p:"qa",h:"\"Let us\" — the angels",d:"\"God said\" is singular; God spoke to the angels; six plurals don't override 9,000 singulars. White: harmonise, don't outweigh.",r:["Genesis 1:26","Genesis 3:22","Isaiah 6:8"],w:"The most-asked audience question."}
+]},
+{
+id:"breath-of-life", short:"Breath of Life",
+title:"\"Trinitarians Misrepresent Oneness Doctrine\"",
+topic:"A Bible study answering Allen Parr and John MacArthur",
+O:"Breath of Life teacher", T:"Allen Parr / John MacArthur (clips)",
+videos:{a:{id:"cNweEgosk4w",len:1507,label:"Video"}},
+phases:[[0,"open","Introduction"],[103,"reb","The clips"],[396,"close","Bernard's view"],[445,"reb","Foundations"],[974,"qa","Acts as doctrine"],[1367,"close","Close"]],
+m:[
+{t:103,s:"T",p:"reb",h:"Parr: \"never all three at once\"",d:"Allen Parr's clip says Oneness is modalism: God is sometimes Father, sometimes Son, sometimes Spirit, never all three at the same time; \"Jesus only\".",r:[],w:"The misrepresentation the video answers."},
+{t:251,s:"O",p:"reb",h:"\"He can do those things at the same time\"",d:"Jesus is Father, Son and Holy Ghost, doing three things at once. At Jesus' baptism one person did all of it simultaneously.",r:["Matthew 3:16-17"],w:"The baptism is the standard objection to sequential modalism, so he uses it for simultaneity."},
+{t:298,s:"T",p:"reb",h:"MacArthur: \"changing hats\"",d:"John MacArthur's clip: about 24 million Oneness Pentecostals; one God in three modes, never all three at the same time.",r:[],w:"Same claim from a second influential teacher."},
+{t:396,s:"O",p:"close",h:"Bernard: simultaneous, not sequential",d:"Oneness theology affirms Father, Son and Holy Spirit as simultaneous, not sequential manifestations of God.",r:[],w:"The source of the guide's \"Oneness is not modalism\" card. Cite Bernard directly."},
+{t:445,s:"O",p:"reb",h:"Is the Trinity a core foundation?",d:"Paul declared the whole counsel of God and laid the foundation; if the Trinity were foundational, the apostles would have laid it out.",r:["Acts 20:27","1 Corinthians 3:10","Ephesians 2:19-20"],w:"Tests \"core doctrine\" against the apostolic foundation."},
+{t:637,s:"O",p:"reb",h:"Psalm 110:1 is prophecy",d:"Fulfilled at the ascension, after God was manifest in the flesh.",r:["Psalm 110:1"],w:"Dates the right-hand scene."},
+{t:686,s:"O",p:"reb",h:"Wisdom is a \"she\"",d:"Proverbs 8 personifies wisdom with feminine pronouns; reading it as the pre-existent Son is cherry-picking.",r:["Proverbs 8:1-3","Proverbs 8:22-31"],w:"Removes a pre-existence proof text."},
+{t:783,s:"O",p:"reb",h:"A man talking to deity",d:"Prayer is a genuine human talking to God; the Son exists for salvation; Adam was a figure of him who was to come.",r:["Romans 5:14"],w:"Explains the prayers of Jesus."},
+{t:831,s:"O",p:"reb",h:"\"These three are one\" — three what?",d:"Scripture never says God is three, or three persons; it says God is one.",r:["1 John 5:7","Deuteronomy 6:4","Mark 12:29","Galatians 3:20"],w:"Answers a Trinitarian text by its silence on \"persons\"."},
+{t:974,s:"T",p:"qa",h:"Parr: Acts is narrative",d:"Parr's clip: you don't build doctrine from a narrative like Acts; go to the epistles.",r:[],w:"The New Birth \"Acts is history\" objection (Obj 34)."},
+{t:1122,s:"O",p:"qa",h:"All Scripture is profitable for doctrine",d:"Acts is Scripture. And the Trinity isn't laid out in any book, yet is called core.",r:["2 Timothy 3:16"],w:"Answers the narrative objection and points out inconsistency."},
+{t:1269,s:"O",p:"qa",h:"A pattern, not an isolated event",d:"Tongues with the Spirit in Acts 2, 10 and 19 — consistent, unlike Jericho.",r:["Acts 2:4","Acts 10:46","Acts 19:6"],w:"Repetition makes it a pattern, not one story."},
+{t:1367,s:"O",p:"close",h:"The glory in the face of Christ",d:"Bernard: we can truly know God's character in Jesus; the glory of God is revealed in the face of Jesus Christ.",r:["2 Corinthians 4:6"],w:"Title text of Bernard's dissertation."}
+]}
+];
+
+const THREADS = {
+"bernard-cook":[
+["one","Is God one person? The Shema and Isaiah",[197,540,1121,2015]],
+["fsh","Father, Son and Spirit: relationships or persons?",[831,976,3184]],
+["deity","Jesus as Yahweh: the I AM and the fullness",[686,1074,1811]],
+["gen126","\"Let us make man\"",[1367,2064]],
+["creation","The Son in creation",[1517,2160]],
+["sent","Sent from God: pre-existence or mission?",[1665,1860,3671,4737]],
+["heb18","\"Thy throne, O God\": God speaking to God?",[1713,2256]],
+["sub","Subordination and \"the Almighty\"",[2303,3135,3474]],
+["name","The one name and baptism",[2497,3232,3912,4786,4979,8076]],
+["love","Eternal love and the glory before the world",[3280,4449]],
+["throne","The throne and the Lamb",[3329]],
+["phil2","Philippians 2: the emptying",[3572]],
+["omni","Omnipresence and the baptism of Jesus",[3760,5318]],
+["spirit","\"Another Comforter\"",[4104,7577]],
+["ident","\"I and my Father are one\" and \"Everlasting Father\"",[5513,6197]],
+["hist","Church history: Tertullian and after",[6585,6924]],
+["human","Did Jesus have a human spirit?",[7921]]],
+"nesan-nero":[
+["method","Burden of proof and definitions",[391,1580,1870,8080,8323]],
+["gen1","Genesis 1: creation and \"Let us\"",[590,3578]],
+["sodom","Yahweh rains fire from Yahweh (Genesis 18–19, Amos 4:11)",[640,690,739,3725,4256,4449,4737]],
+["ps110","Psalm 110 and the right hand",[787,3821,6863]],
+["dan7","Daniel 7: Son of Man and Ancient of Days",[835,3869,5800]],
+["zech","Zechariah: \"the LORD of hosts has sent me\"",[885,4980]],
+["sent","Sending: Isaiah 48:16 and John",[982,4012]],
+["word","The Word: Memra, Logos and Zechariah 4",[2451,3140,5223,7740]],
+["one","One self: echad and Isaiah 44:24",[2061,2996,3044]],
+["manif","Manifestations and the Spirit",[2306,2403,6762]],
+["bush","Who appeared to Moses?",[5416]],
+["syll","Begetting, pronouns and prepositions",[1129,1177,1273]],
+["will","Gethsemane: which will prayed?",[6187]],
+["phil2","Philippians 2",[1466,6377]],
+["throne","Throne and name in Revelation",[1081,4107,6621,7496]],
+["bapt","Baptism and what's at stake",[4060,7205,7884]]],
+"nesan-smith":[
+["method","Standards and definitions",["a150","a919","a1571"]],
+["beget","Begetting and sonship",["a392","a2362","a2461","a3718","a3909"]],
+["pron","Pronouns: singular and plural",["a541","a1164","a1212","a1720"]],
+["witness","Two witnesses and prepositions",["a689","a2263","a4154"]],
+["yahweh","Two Yahwehs and echad",["a1817","a3766"]],
+["persons","How many persons?",["a2013","a2751","a3380","a4354","a4549"]],
+["alone","Isaiah 44:24: \"alone\"",["a3526"]],
+["synon","Father, Son and Spirit used interchangeably",["a1408","b827"]],
+["glory","Wills and glory",["a4008","a4056","b246"]],
+["spirit","\"Justified by the Spirit\"",["a2605"]],
+["phil2","Philippians 2",["a2898"]],
+["john1","John 1:1: \"with God\"",["a3189"]],
+["right","The right hand",["b0","b1068"]],
+["creed","Heresy, history and \"modalism\"",["b343","b630","b1802"]],
+["bapt","Baptism and salvation",["b924","b1268","b2089"]],
+["incarn","The incarnation: knowledge, death, temptation, resurrection",["b679","b1412","b1606","b1947"]]],
+"perkins-shamoun":[
+["grammar","Singular grammar vs plural forms",[49,397,890,1184,1432,1579,4600]],
+["john1","John 1:1: \"with God\"",[1875,2069,2259]],
+["col29","Colossians 2:9",[2797,2994]],
+["matt10","Confessing before the Father",[3818,4011]],
+["isa96","Isaiah 9:6: \"Everlasting Father\"",[5043,5238]],
+["mind","One mind or three? (Romans 8:27)",[5675,5772,7291,7579]],
+["john10","John 10:30: \"I and the Father are one\"",[5969,6503,6746]],
+["spirit","The Spirit: Wallace and the dove",[7094,7828]],
+["model","How many manifestations? Closings",[8074,8172,8361]]],
+"white-perkins":[
+["method","Method: Old Testament foundation or progressive revelation?",[291,1910,2687,2786,3517,3616,7473]],
+["phil2","Philippians 2: who emptied himself, and when?",[537,4443,6244,6642]],
+["john17","John 17:5: \"the glory I had with you\"",[928,4780,5265,6739]],
+["john1","John 1:1 and the Logos",[1321]],
+["heb10","Hebrews 10:5: \"a body you have prepared\"",[1616,5020]],
+["mediator","Who is the mediator?",[1665,9268,9851]],
+["persons","Persons, minds and separation",[2200,2345,5700,7231]],
+["sent","Sending",[2490,3714,9171,10343]],
+["one","\"One\": heis, hen and Galatians 3:20",[2979,3907,4053,5070]],
+["col","Colossians 1–2: Creator and fullness",[3371,4200,7132,8149]],
+["alone","Isaiah 44:24 and Genesis 19:24",[5362,8636]],
+["spirit","\"The Lord is the Spirit\"",[7714]],
+["bapt","Baptism and the name",[8930,9026]],
+["cross","\"My God, my God\"",[10583,10870]],
+["angel","The Angel of the LORD and \"Let us\"",[10725,11016]]],
+"breath-of-life":[
+["modal","Is Oneness modalism?",[103,251,298,396,1367]],
+["found","Is the Trinity foundational?",[445,831]],
+["preex","Pre-existence texts",[637,686,783]],
+["acts","Is Acts doctrine?",[974,1122,1269]]]
+};
+
+{
+const PH={intro:"Intro",open:"Opening",reb:"Rebuttal",cx:"Cross-examination",qa:"Q&A",close:"Closing"};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=t=>{t=Math.round(t);const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return(h?h+":"+String(m).padStart(2,"0"):m)+":"+String(s).padStart(2,"0")};
+const bg=r=>"https://www.biblegateway.com/passage/?search="+encodeURIComponent(r)+"&version=NKJV";
+const LEAD=3;
+DEBATES.forEach(d=>{
+ d.off={a:0,b:d.videos.a.len};d.total=d.videos.a.len+(d.videos.b?d.videos.b.len:0);
+ d.m.forEach((x,i)=>{x.v=x.v||"a";x.i=i;x.key=(d.videos.b?x.v:"")+x.t;x.abs=d.off[x.v]+x.t});
+ d.m.sort((a,b)=>a.abs-b.abs);
+ d.th=(THREADS[d.id]||[]).map(([k,title,keys])=>({k,title,items:keys.map(String).map(kk=>d.m.find(x=>x.key===kk)).filter(Boolean).sort((a,b)=>a.abs-b.abs)}));
+ d.th.forEach(t=>t.items.forEach(x=>x.th=t));
+ d.th.sort((a,b)=>a.items[0].abs-b.items[0].abs);
+});
+let cur=DEBATES[0],side="",q="",all=false,view="time";
+const $=id=>document.getElementById(id);
+const who=(d,s)=>s==="O"?d.O:s==="T"?d.T:"Moderator / audience";
+const sideName=s=>s==="O"?"Oneness":s==="T"?"Trinitarian":"";
+
+/* ---------- YouTube player ---------- */
+let player=null,ready=false,pending=null,loadedId=null;
+window.onYouTubeIframeAPIReady=()=>{
+ loadedId=cur.videos.a.id;
+ player=new YT.Player("player",{videoId:loadedId,playerVars:{rel:0,modestbranding:1,playsinline:1},
+  events:{onReady:()=>{ready=true;if(pending){const p=pending;pending=null;play(p.id,p.t)}},
+          onError:e=>{const bad=e.data===101||e.data===150||e.data===153;showErr(bad?"This video's owner doesn't allow it to play here.":"The video couldn't load here.")}}});
+};
+function showErr(msg){const v=$("ytlink").href;$("err").innerHTML=esc(msg)+` <a href="${esc(v)}" target="_blank" rel="noopener">Watch it on YouTube ↗</a>`;$("err").hidden=false}
+function play(id,t){
+ $("err").hidden=true;
+ $("ytlink").href="https://www.youtube.com/watch?v="+id+"&t="+Math.max(0,Math.round(t-LEAD))+"s";
+ if(!ready){pending={id,t};return}
+ const s=Math.max(0,t-LEAD);
+ if(loadedId!==id){loadedId=id;player.loadVideoById({videoId:id,startSeconds:s})}
+ else{player.seekTo(s,true);player.playVideo()}
+}
+function cueDebate(d){
+ $("ytlink").href="https://www.youtube.com/watch?v="+d.videos.a.id;
+ if(ready&&loadedId!==d.videos.a.id){loadedId=d.videos.a.id;player.cueVideoById(d.videos.a.id)}
+}
+/* highlight the moment now playing */
+setInterval(()=>{
+ if(!ready||!player.getPlayerState)return;
+ const st=player.getPlayerState();if(st!==1&&st!==2)return;
+ const t=player.getCurrentTime(),vid=(player.getVideoData&&player.getVideoData().video_id)||loadedId;
+ const vk=Object.keys(cur.videos).find(k=>cur.videos[k].id===vid);if(!vk)return;
+ let x=null;for(const m of cur.m){if(m.v===vk&&m.t-LEAD-1<=t)x=m}
+ document.querySelectorAll(".now").forEach(e=>e.classList.remove("now"));
+ const h=document.querySelector(".head");if(h){h.style.display="block";h.style.left=((cur.off[vk]+t)/cur.total*100)+"%"}
+ if(!x)return;
+ document.querySelectorAll(`[data-key="${cur.id}|${x.key}"]`).forEach(e=>e.classList.add("now"));
+ $("nowtxt").textContent=fmt(t)+" · "+x.h;
+},1000);
+
+/* ---------- rendering ---------- */
+function tabs(){$("tabs").innerHTML=DEBATES.map(d=>`<button class="tab" data-id="${d.id}" aria-current="${d===cur&&!all}">${esc(d.short)}</button>`).join("")}
+function header(){
+ const d=cur;
+ const vids=Object.entries(d.videos).map(([k,v])=>`<button class="vbtn" data-vid="${v.id}" data-t="${LEAD}">▶ ${esc(v.label)} · ${fmt(v.len)}</button>`).join("");
+ const bands=d.phases.map((p,i)=>{const s=p[0],e=i+1<d.phases.length?d.phases[i+1][0]:d.total;return`<div class="band b-${p[1]}" style="left:${s/d.total*100}%;width:${(e-s)/d.total*100}%"><span>${esc(p[2])}</span></div>`}).join("");
+ const pins=d.m.map(x=>`<button class="pin ${x.s}" style="left:${x.abs/d.total*100}%" data-key="${d.id}|${x.key}" aria-label="${esc(fmt(x.t)+" "+x.h)}"></button>`).join("");
+ const step=d.total>7200?1800:d.total>3000?900:300;let ticks="";for(let t=0;t<d.total;t+=step){if(t/d.total<.95)ticks+=`<span class="tick" style="left:${t/d.total*100}%">${fmt(t)}</span>`}
+ $("hd").innerHTML=`<h2>${esc(d.title)}</h2><p class="topic">${esc(d.topic)}</p>
+ <div class="sides"><span class="sw"><i style="background:var(--o)"></i>Oneness: ${esc(d.O)}</span><span class="sw"><i style="background:var(--t)"></i>Trinitarian: ${esc(d.T)}</span><span class="sw"><i style="background:var(--m)"></i>Moderator / audience</span></div>
+ <div class="vids">${vids}</div>
+ <div class="strip"><div class="axis"></div>${bands}${pins}${ticks}<div class="head"></div><div class="tip" id="tip"></div></div>
+ <div class="strip-k">Oneness points above the line, Trinitarian below. Tap a dot to find it in the list; the black line shows where the video is.</div>`;
+}
+function hit(x){
+ if(side&&x.s!==side)return false;
+ if(!q)return true;
+ const hay=(x.h+" "+x.d+" "+x.w+" "+(x.n||"")+" "+x.r.join(" ")+" "+(x.th?x.th.title:"")).toLowerCase();
+ return q.toLowerCase().split(/\s+/).every(w=>hay.includes(w));
+}
+function mk(s){let out=esc(s);if(!q)return out;q.split(/\s+/).filter(w=>w.length>1).forEach(w=>{const re=new RegExp("("+esc(w).replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","gi");out=out.replace(re,"<mark>$1</mark>")});return out}
+function tcBtn(d,x){const v=d.videos[x.v];return`<button class="tc" data-vid="${v.id}" data-t="${x.t}" data-dbt="${d.id}" title="Jump the video to ${fmt(x.t)}">${fmt(x.t)}<small>${esc(PH[x.p])}${x.v==="b"?" · Q&amp;A video":""}</small></button>`}
+function body(d,x,H){
+ return `<div class="who ${x.s}">${esc(who(d,x.s))}<em>${x.s==="M"?"":"· "+sideName(x.s)}</em></div>
+ <${H}>${mk(x.h)}</${H}><p>${mk(x.d)}</p>
+ ${x.r.length?`<div class="refs">${x.r.map(r=>`<a class="ref" href="${bg(r)}" target="_blank" rel="noopener">${mk(r)}</a>`).join("")}</div>`:""}
+ <p class="why"><b>${x.r.length?"Why this text: ":"The move: "}</b>${mk(x.w)}</p>
+ ${SHOW_NOTES&&x.n?`<span class="note">${mk(x.n)}</span>`:""}`;
+}
+function itemTime(d,x){return`<li class="it ${x.s}" id="m-${d.id}-${x.i}" data-key="${d.id}|${x.key}">${tcBtn(d,x)}<div>${body(d,x,"h3")}</div></li>`}
+function card(d,x){return`<div class="cd ${x.s}" id="m-${d.id}-${x.i}" data-key="${d.id}|${x.key}">${tcBtn(d,x)}${body(d,x,"h4")}</div>`}
+function renderTime(ds){
+ let html="",n=0;
+ ds.forEach(d=>{const xs=d.m.filter(hit);n+=xs.length;if(!xs.length)return;if(all)html+=`<li class="grp">${esc(d.title)}</li>`;html+=xs.map(x=>itemTime(d,x)).join("")});
+ return [`<ol class="log">${html||empty()}</ol>`,n];
+}
+function renderPair(ds){
+ let html="",n=0;
+ ds.forEach(d=>{
+  const ts=d.th.filter(t=>t.items.some(hit));if(!ts.length)return;
+  if(all)html+=`<h2 class="grp">${esc(d.title)}</h2>`;
+  html+=ts.map(t=>{
+   const xs=t.items.filter(x=>!side||x.s===side||x.s==="M");n+=xs.filter(hit).length;
+   const O=xs.filter(x=>x.s==="O"),T=xs.filter(x=>x.s==="T"),M=xs.filter(x=>x.s==="M");
+   const refs=[...new Set(t.items.flatMap(x=>x.r))].slice(0,6);
+   const col=(arr,s)=>`<div><div class="colh ${s}">${s==="O"?"Oneness: "+esc(d.O):"Trinitarian: "+esc(d.T)}</div>${arr.length?arr.map(x=>card(d,x)).join(""):`<p class="nonecol">No ${s==="O"?"Oneness":"Trinitarian"} reply logged on this point.</p>`}</div>`;
+   const cols=side==="O"?col(O,"O"):side==="T"?col(T,"T"):col(O,"O")+col(T,"T");
+   const narrow=matchMedia("(max-width:700px)").matches;
+   const stack=narrow?`<div>${xs.filter(x=>x.s!=="M").map(x=>card(d,x)).join("")}</div>`:`<div class="cols">${cols}</div>`;
+   return `<section class="thr"><h3>${mk(t.title)}</h3><p class="sub">${t.items.length} moment${t.items.length>1?"s":""} · ${fmt(t.items[0].t)} to ${fmt(t.items[t.items.length-1].t)}${refs.length?" · "+refs.map(esc).join(", "):""}</p>${stack}${M.length?`<div class="floor">${M.map(x=>card(d,x)).join("")}</div>`:""}</section>`;
+  }).join("");
+ });
+ return [html||`<p class="empty">${emptyText()}</p>`,n];
+}
+const emptyText=()=>`No moments match${q?` “${esc(q)}”`:""}. Try a shorter reference, like “17:5”, or search all debates.`;
+const empty=()=>`<li class="empty">${emptyText()}</li>`;
+function list(){
+ const ds=all?DEBATES:[cur];
+ const [html,n]=view==="pair"?renderPair(ds):renderTime(ds);
+ $("out").innerHTML=html;
+ $("count").textContent=n+" moment"+(n===1?"":"s");
+ document.querySelectorAll(".pin").forEach(p=>{const x=cur.m.find(m=>cur.id+"|"+m.key===p.dataset.key);p.style.opacity=x&&hit(x)?1:.18});
+}
+function go(id,push){
+ cur=DEBATES.find(d=>d.id===id)||DEBATES[0];
+ if(push&&location.hash!=="#"+cur.id)location.hash=cur.id;
+ tabs();header();list();cueDebate(cur);
+ $("nowtxt").textContent="Tap any ▶ timecode below to jump the video there.";
+}
+/* ---------- events ---------- */
+document.addEventListener("click",e=>{
+ const tab=e.target.closest(".tab");
+ if(tab){all=false;$("all").setAttribute("aria-pressed","false");go(tab.dataset.id,true);return}
+ const tc=e.target.closest("[data-vid]");
+ if(tc){
+  if(tc.dataset.dbt&&tc.dataset.dbt!==cur.id){go(tc.dataset.dbt,true)}
+  play(tc.dataset.vid,+tc.dataset.t);
+  const host=tc.closest("[data-key]");if(host){const k=host.dataset.key;setTimeout(()=>{const el=document.querySelector(`#out [data-key="${k}"]`);if(el){el.classList.add("now")}},50)}
+  return;
+ }
+ const p=e.target.closest(".pin");
+ if(p){
+  let el=document.querySelector(`#out [data-key="${p.dataset.key}"]`);
+  if(!el){side="";q="";$("q").value="";document.querySelectorAll("[data-s]").forEach(c=>c.setAttribute("aria-pressed",String(c.dataset.s==="")));list();el=document.querySelector(`#out [data-key="${p.dataset.key}"]`)}
+  if(!el)return;
+  document.querySelectorAll(".pin.on").forEach(x=>x.classList.remove("on"));p.classList.add("on");
+  el.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"});
+  el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),1600);
+  return;
+ }
+ const vb=e.target.closest("[data-view]");
+ if(vb){view=vb.dataset.view;document.querySelectorAll("[data-view]").forEach(b=>b.setAttribute("aria-pressed",String(b===vb)));list();return}
+ const sb=e.target.closest("[data-s]");
+ if(sb){side=sb.dataset.s;document.querySelectorAll("[data-s]").forEach(b=>b.setAttribute("aria-pressed",String(b===sb)));list();return}
+ if(e.target.closest("#all")){all=!all;$("all").setAttribute("aria-pressed",String(all));tabs();list()}
+});
+document.addEventListener("mouseover",e=>{const tip=$("tip");if(!tip)return;const p=e.target.closest(".pin");if(!p){tip.style.display="none";return}
+ const x=cur.m.find(m=>cur.id+"|"+m.key===p.dataset.key);if(!x)return;tip.textContent=fmt(x.t)+"  "+x.h;tip.style.left=p.style.left;tip.style.display="block"});
+let tmr;$("q").addEventListener("input",e=>{clearTimeout(tmr);tmr=setTimeout(()=>{q=e.target.value.trim();list()},120)});
+addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(h&&h!==cur.id)go(h)});
+let lastNarrow=matchMedia("(max-width:700px)").matches;
+addEventListener("resize",()=>{const n=matchMedia("(max-width:700px)").matches;if(n!==lastNarrow){lastNarrow=n;if(view==="pair")list()}});
+const ro=new ResizeObserver(()=>document.documentElement.style.setProperty("--bar",$("stage").offsetHeight+"px"));ro.observe($("stage"));
+go(location.hash.slice(1)||DEBATES[0].id);
+}
+</script>
+<script src="https://www.youtube.com/iframe_api"></script>
+</body>
+</html>
